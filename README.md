@@ -35,13 +35,43 @@ with a message if RingsDB fixes one of them.
 
 ```json
 {
-  "01001": {"text": "<b>Action:</b> Spend 1 resource to ready Aragorn.", "cost": "12"}
+  "01001": {"text": "<b>Action:</b> Spend 1 resource to ready Aragorn.", "threat": 10}
 }
 ```
 
-Fields are those of `data/all_cards.json` (`name`, `traits`, `text`, `flavor`, `cost`, `threat`,
-`willpower`, `attack`, `defense`, `health`, `victory`, `illustrator`, …), with RingsDB's markup
-(`<b>`, `<i>`, `[spirit]`, `<cite>`). Rebuild one card with `python build_cards.py ../out ../data 01001`
+Only the fields given change; the rest stay as RingsDB has them. Fields are those of
+`data/all_cards.json`, and the build uses these:
+
+| Field | On the card |
+|---|---|
+| `name` | title |
+| `is_unique` | unique symbol before the title (`true` / `false`) |
+| `cost` | cost (allies, attachments, events), a string: `"3"`, `"X"`, `"-"` |
+| `threat` | threat cost (heroes), a number |
+| `willpower`, `attack`, `defense` | the stats down the side (heroes, allies), numbers |
+| `health` | hit points (heroes, allies), a number |
+| `traits` | trait line, e.g. `"Dwarf. Warrior."` |
+| `text` | rules text, `\n` between paragraphs |
+| `flavor` | flavour text; the source in `<cite>` is set to the right |
+| `victory` | "Victory N." under the text |
+| `sphere_code` | the frame template: sphere colour and icon (`leadership`, `tactics`, `spirit`, `lore`, `neutral`) |
+| `illustrator` | "Illus." in the footer |
+| `pack_code`, `position` | footer: set icon, copyright year, card number |
+
+Text fields use RingsDB's markup: `<b>`, `<i>`, `<b><i>Trait</i></b>`, and icons such as
+`[willpower]`, `[attack]`, `[defense]`, `[threat]`, `[leadership]`, `[spirit]`.
+
+Limits:
+
+- Numbers are drawn from digit images averaged over the scans (`out/digits`). There is one per
+  value seen on the scans: stats 0–5, hit points 1–6 and 10, threat 0 and 3–14, ally cost 0–6 and
+  `-`, event cost 0–5 and `X`, attachment cost 0–4. A value without one is copied from the card's
+  scan, so it shows the printed number (the build log says "taken from the scan").
+- The art always comes from the card's own scan; a different `sphere_code` changes the frame,
+  not the art.
+- Text that does not fit is set smaller, down to 30 px; check the size in the build log.
+
+Rebuild one card with `python build_cards.py ../out ../data 01001`
 (set `CARDS_OUT` to the cards folder), or run everything.
 
 `OVERRIDES` (in the environment) names further override files, separated by `;`, laid on top of
