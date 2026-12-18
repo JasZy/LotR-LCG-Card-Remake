@@ -1,0 +1,487 @@
+{
+ "_readme": "Ancient Mathoms (ancient_mathoms.md) as overrides: build with OVERRIDES=data/ancient_mathoms.json. Cards with two versions carry the chosen one here; the other is in ancient_mathoms_b.json.",
+ "01002": {
+  "willpower": 2,
+  "defense": 0
+ },
+ "01013": {
+  "text": "Guard of the Citadel does not exhaust to quest.\n<b>Response:</b> After Guard of the Citadel commits to the quest, choose a hero. Until the end of the phase, damage that would be assigned to that hero is assigned to Guard of the Citadel instead."
+ },
+ "01015": {
+  "cost": "2",
+  "text": "<b>Response:</b> After Son of Arnor enters play, choose an enemy not engaged with you. Engage that enemy."
+ },
+ "01017": {
+  "traits": "Silvan. Warrior.",
+  "text": "Ranged.\n<b>Response:</b> After Silverlode Archer enters play, choose an enemy. Until the end of the round, that enemy gets -2 [attack]."
+ },
+ "01018": {
+  "text": "<b>Response:</b> When you play Longbeard Orc Slayer from your hand, discard the top 2 cards of your deck to reduce its cost by 2.\n<b>Response:</b> After Longbeard Orc Slayer enters play, deal 1 damage to each <b><i>Orc</i></b> enemy in play."
+ },
+ "01019": {
+  "traits": "Dwarf. Noble. Warrior.",
+  "text": "<b>Response:</b> After you play Brok Ironfist from your hand, discard the top 5 cards of your deck. Then, put an ally from your discard pile into play at no cost.\n<b>Response:</b> After a <b><i>Dwarf</i></b> hero you control leaves play, play Brok Ironfist from your hand at no cost."
+ },
+ "01020": {
+  "text": "<b>Action:</b> Ready a character. Until the end of the phase, that character gets Ranged and Sentinel."
+ },
+ "01021": {
+  "text": "<b>Action:</b> Exhaust a hero you control to choose and ready a different hero. That hero gains +1 [willpower], +1 [attack], and +1 [defense] until the end of the phase."
+ },
+ "01026": {
+  "traits": "Title.",
+  "text": "Play only if you control a <b><i>Noble</i></b> hero.\nAttach to a hero. Enters play exhausted.\n<b>Action:</b> Exhaust Steward of Gondor to add 2 resources to attached hero's resource pool."
+ },
+ "01027": {
+  "text": "Attach to a hero. Attached hero gains +2 [willpower].\nIf attached hero is Aragorn, he also gains a [spirit] resource icon."
+ },
+ "01006": {
+  "text": "While Thalin is committed to a quest, deal 1 damage to each enemy as it is revealed by the encounter deck.\nThalin quests using his [attack] instead of his [willpower]."
+ },
+ "01030": {
+  "cost": "2",
+  "traits": "Rohan. Warrior.",
+  "text": "Ranged.\n<b>Action:</b> Spend 1 [tactics] resource to give control of Horseback Archer to another player. Then, deal 1 damage to an enemy engaged with that player. Any player may trigger this action. (Limit once per round.)"
+ },
+ "01032": {
+  "text": "<b>Action:</b> Choose a <b><i>Warrior</i></b> hero. That hero gains +2 [attack] and +2 [defense] until the end of the phase."
+ },
+ "01033": {
+  "text": "<b>Action:</b> Exhaust a ranged character you control to deal 1 damage to an enemy engaged with a player. Then, deal 1 damage to each enemy engaged with that player."
+ },
+ "01037": {
+  "text": "<b>Response:</b> After a character is declared as a defender, deal 2 damage to the attacking enemy. If an enemy is destroyed by this effect, ready the defending character."
+ },
+ "01038": {
+  "text": "<b>Response:</b> After a character you control is declared as a defender against an enemy with an engagement cost higher than your threat, declare another character you control as an additional defender against this attack without exhausting them. If the defending characters take no damage, draw a card."
+ },
+ "01040": {
+  "text": "Attach to a hero. Restricted. Limit 1 per hero.\nAttached hero gains +4 hit points.\n<b>Response:</b> When attached character would be assigned damage as the result of an undefended attack, exhaust Citadel Plate to reduce that damage by 1."
+ },
+ "01041": {
+  "text": "Attach to a hero. Restricted.\nAttached hero gains +1 [attack].\n<b>Response:</b> After attached hero is declared as an attacker, exhaust Dwarven Axe to give attached hero +1 [attack] for this attack. (+2 [attack] instead if attached hero is a <b><i>Dwarf</i></b>.)"
+ },
+ "01044": {
+  "text": "<b>Response:</b> After Lórien Guide enters play, choose a player. Each of that player's heroes gains +1 [willpower] until the end of the round.\n<b>Response:</b> After Lórien Guide commits to a quest, place 1 progress token on the active location."
+ },
+ "01047": {
+  "text": "<b>Response:</b> After you travel to a location, exhaust a [spirit] character to place 3 progress tokens on that location. If this progress explores the location, draw a card."
+ },
+ "01049": {
+  "text": "<b>Action:</b> Add Will of the West to the victory display to choose a player. Shuffle that player's discard pile back into his deck."
+ },
+ "01052": {
+  "cost": "1"
+ },
+ "01055": {
+  "text": "Attach to a hero. Attached hero gains +1 [willpower].\n<b>Response:</b> After an encounter card with surge is revealed, add The Favor of the Lady to the victory display to discard the next encounter card revealed without resolving its effects."
+ },
+ "01056": {
+  "text": "Attach to a location.\nAttached location gets -2 [threat]."
+ },
+ "01057": {
+  "text": "Attach to a hero. Limit 1 per hero.\n<b>Action:</b> Exhaust Unexpected Courage to ready attached hero."
+ },
+ "01011": {
+  "traits": "Noble. Noldor. Warrior. Healer.",
+  "text": "<b>Action:</b> Pay 1 resource from Glorfindel's pool to heal 1 damage on any character. Until the end of the phase, that character gains +1 [willpower], +1 [attack], and +1 [defense]. (Limit once per phase.)"
+ },
+ "01058": {
+  "willpower": 2,
+  "traits": "Silvan. Healer.",
+  "text": "<b>Response:</b> After Daughter of the Nimrodel commits to the quest, heal 2 points of damage from any character."
+ },
+ "01063": {
+  "text": "<b>Action:</b> Choose and ready a character. Then, heal all damage from that character."
+ },
+ "01064": {
+  "cost": "2",
+  "text": "<b>Action:</b> Choose a player. That player may draw 3 cards. Then, if you control a <b><i>Noldor</i></b> or <b><i>Silvan</i></b> hero, each other player may draw a card."
+ },
+ "01067": {
+  "text": "<b>Action:</b> Choose X players. Each of these players may look at the top 5 cards of their deck, add 1 to their hand, and return the rest to the top of the deck in any order."
+ },
+ "01068": {
+  "text": "<b>Combat Action:</b> Choose a player. Heal all damage from each character controlled by that player. Until the end of the phase, each enemy engaged with that player cannot attack that player."
+ },
+ "01071": {
+  "text": "Attach to a hero. Attached hero gets -1 [willpower].\n<b>Action:</b> Exhaust Dark Knowledge to look at 1 shadow card dealt to an enemy. If it has no shadow effect, you may raise your threat by 2 to return it to the top of the encounter deck."
+ },
+ "01072": {
+  "text": "Attach to a character. Limit 1 per character. Attached character gains +2 hit points.\n<b>Action:</b> Exhaust Self Preservation to heal up to 2 points of damage from the attached character."
+ },
+ "02116": {
+  "text": "<b>Action:</b> Exhaust Dáin Ironfoot to give each <b><i>Dwarf</i></b> character +1 [willpower] and +1 [attack] until the end of the phase. (Limit once per phase.)"
+ },
+ "02118": {
+  "text": "Play after shadow cards have been dealt, before any attacks have resolved.\n<b>Combat Action:</b> Flip every shadow card in play faceup. Each player may choose and discard 1 shadow card."
+ },
+ "02097": {
+  "cost": "1",
+  "traits": "Item. Signal.",
+  "text": "Attach to a hero.\nAttached hero gains the Ranged keyword.\n<b>Action:</b> Pay 1 resource from attached hero's pool to attach Dúnedain Cache to another hero."
+ },
+ "02051": {
+  "cost": "1",
+  "text": "Attach to a hero.\nAttached hero gains +1 [willpower].\n<b>Action:</b> Pay 1 resource from attached hero's pool to attach Dúnedain Quest to another hero."
+ },
+ "02096": {
+  "cost": "2",
+  "traits": "Dúnedain. Scout."
+ },
+ "02073": {
+  "attack": 1,
+  "text": "Ranged.\n<b>Response:</b> After Keen-eyed Took enters play, look at the top card of the encounter deck.\n<b>Action:</b> Return Keen-eyed Took to your hand to discard the top card of the encounter deck."
+ },
+ "02052": {
+  "text": "<b>Action:</b> Move any number of resource tokens from a [leadership] hero's resource pool to any other hero's resource pool. If at least 2 resources were moved by this effect, draw a card."
+ },
+ "02050": {
+  "traits": "Gondor. Noble. Warrior."
+ },
+ "02074": {
+  "text": "<b>Action:</b> Discard a [leadership] ally to give each unique character committed to the quest +1 [willpower] until the end of the phase."
+ },
+ "02001": {
+  "threat": 6
+ },
+ "02057": {
+  "traits": "Silvan. Ranger. Scout.",
+  "text": "Ranged. Sentinel. Secrecy 1.\nThe first <b><i>Silvan</i></b> ally you play each round gains Secrecy 1."
+ },
+ "02058": {
+  "text": "<b>Action:</b> Move any amount of damage from up to three enemies to another enemy."
+ },
+ "02032": {
+  "willpower": 2,
+  "text": "<b>Action:</b> Spend 1 [lore] resource to give Longbeard Map-Maker +1 [willpower] until the end of the phase. (Limit 3 times per phase.)"
+ },
+ "02123": {
+  "text": "While Mirkwood Runner is attacking alone, the defending enemy does not count its [defense]. If the defending enemy shares a trait with an enemy in the victory display, Mirkwood Runner gets +2 [attack] for this attack."
+ },
+ "02008": {
+  "traits": "Noldor. Minstrel."
+ },
+ "02124": {
+  "cost": "1",
+  "text": "<b>Response:</b> After you travel to a non-unique location, exhaust a <b><i>Scout</i></b> or <b><i>Ranger</i></b> character to look at the top X cards of the encounter deck, where X is that location's printed threat. You may discard 1 of those cards. Return the rest to the top of the deck, in the same order."
+ },
+ "02059": {
+  "willpower": 3,
+  "attack": 2,
+  "defense": 2,
+  "health": 4,
+  "text": "Radagast collects a resource each resource phase. These resources can be used to pay for <b><i>Creature</i></b> allies from your hand.\n<b>Action:</b> Spend X resources from Radagast's resource pool to heal X damage on a <b><i>Creature</i></b> ally."
+ },
+ "02125": {
+  "text": "<b>Action:</b> Search the encounter discard pile for a card and return it to the top of the encounter deck."
+ },
+ "02030": {
+  "health": 3,
+  "traits": "Rohan. Noble. Scout.",
+  "text": "<b>Response:</b> After a <b><i>Rohan</i></b> ally leaves play, ready a <b><i>Rohan</i></b> ally and give it +1 [attack]. (Limit once per phase.)\n<b>Response:</b> After Éomund leaves play, ready all <b><i>Rohan</i></b> characters. (Limit once per game.)"
+ },
+ "02055": {
+  "text": "<b>Response:</b> After Escort from Edoras commits to the quest, it gains +2 [willpower] until the end of the phase. At the end of the phase, discard Escort from Edoras."
+ },
+ "02007": {
+  "cost": "0",
+  "text": "<b>Action:</b> Search the top 10 cards of your deck for a <b><i>Rohan</i></b> ally and add it to your hand. Then, you may spend 2 [leadership] resources to search your entire deck for a <b><i>Rohan</i></b> ally and add it to your hand. Shuffle your deck."
+ },
+ "02031": {
+  "text": "Attach to a character.\nAttached character gains the <b><i>Rohan</i></b> trait.\n<b>Response:</b> After you play Nor am I a Stranger from your hand, draw a card."
+ },
+ "02078": {
+  "text": "<b>Action:</b> Discard a <b><i>Rohan</i></b> character you control to choose an enemy or location in the staging area. Deal 3 damage to that enemy, or place 3 progress tokens on that location."
+ },
+ "02077": {
+  "text": "<b>Action:</b> Discard The Riddermark's Finest to place 2 progress tokens on any location."
+ },
+ "02101": {
+  "text": "Reduce the cost to play We Do Not Sleep by 1 for each <b><i>Rohan</i></b> hero you control.\n<b>Quest Action:</b> Until the end of the round, <b><i>Rohan</i></b> characters gain +1 [attack] and do not exhaust to quest."
+ },
+ "02006": {
+  "cost": "1",
+  "text": "<b>Action:</b> Discard Westfold Horse-breaker to choose and ready a hero."
+ },
+ "02028": {
+  "cost": "3",
+  "willpower": 2,
+  "text": "<b>Response:</b> After Beorning Beekeeper participates in an attack that destroys an enemy, discard Beorning Beekeeper to deal X damage to an enemy in the staging area, where X is the destroyed enemy's threat."
+ },
+ "02029": {
+  "text": "Attach to an ally.\n<b>Action:</b> Discard Born Aloft to return attached ally to your hand. Reduce the cost of the next ally or event played this phase by 1 (by 2 instead if the returned ally has a printed cost of 3 or more), to a minimum of 1."
+ },
+ "02072": {
+  "traits": "Dale. Warrior.",
+  "text": "Ranged.\n<b>Response:</b> After Brand son of Bain attacks and defeats an enemy engaged with another player, choose and ready a character controlled by that player."
+ },
+ "02075": {
+  "cost": "3",
+  "text": "Descendant of Thorondor cannot have restricted attachments.\n<b>Response:</b> After Descendant of Thorondor enters or leaves play, deal 2 damage to an enemy in play."
+ },
+ "02053": {
+  "text": "Ranged. Sentinel. Landroval cannot have restricted attachments.\n<b>Response:</b> After a hero card leaves play, return Landroval to his owner's hand to put that hero back into play, with 1 damage token on it. (Limit once per game.)"
+ },
+ "02076": {
+  "text": "<b>Action:</b> Return an <b><i>Eagle</i></b> ally to your hand to draw a card."
+ },
+ "02099": {
+  "text": "Attach to a hero.\n<b>Response:</b> When a hero would take any amount of damage, exhaust Song of Mocking to place that damage on the attached hero instead."
+ },
+ "02120": {
+  "traits": "Boon. Eagle."
+ },
+ "02054": {
+  "text": "<b>Response:</b> After an ally is destroyed, exhaust 1 <b><i>Eagle</i></b> character to return the ally to play instead of placing it in the discard pile."
+ },
+ "01042": {
+  "text": "Attach to a hero. Restricted.\n<b>Response:</b> After a character is discarded or destroyed, exhaust Horn of Gondor to add a resource to the attached hero's resource pool.\n<b>Combat Action:</b> Exhaust Horn of Gondor to choose an enemy engaged with you. That enemy gets -1 [attack] and -1 [defense] until the end of the phase."
+ },
+ "01039": {
+  "text": "Attach to a hero. Restricted.\nAttached hero gains +1 [attack].\n<b>Response:</b> After attached hero attacks and destroys an enemy, place 1 progress token on the current quest."
+ },
+ "01043": {
+  "text": "<b>Response:</b> After Wandering Took enters play, reduce your threat by 2.\n<b>Action:</b> Reduce your threat by 3 to give control of Wandering Took to another player. Then, raise that player's threat by 3."
+ },
+ "03001": {
+  "traits": "Dwarf. Warrior.",
+  "text": "<b>Response:</b> After Dwalin participates in an attack that destroys an enemy, reduce your threat by 1 (by 2 instead if the attack destroys an <b><i>Orc</i></b> enemy). Limit once per phase."
+ },
+ "03005": {
+  "cost": "X",
+  "text": "X is the number of players in the game.\n<b>Response:</b> After the players quest unsuccessfully, the players do not raise their threat."
+ },
+ "03006": {
+  "text": "Veteran of Nanduhirion enters play with 1 damage on it.\n<b>Action:</b> Deal 1 damage to Veteran of Nanduhirion to ready it."
+ },
+ "03012": {
+  "text": "<b>Action:</b> Exhaust a <b><i>Dwarf</i></b> or [lore] character to place 2 progress on any location (4 progress instead if it is an <b><i>Underground</i></b> or <b><i>Mountain</i></b> location)."
+ },
+ "03013": {
+  "text": "Attach to a <b><i>Dwarf</i></b> or <b><i>Hobbit</i></b> character. Limit 1 per character. Attached character gains +1 hit point.\n<b>Response:</b> After Boots from Erebor are discarded from the top of your deck, you may put them into play. Then, draw a card."
+ },
+ "04029": {
+  "cost": "4",
+  "health": 3,
+  "text": "Secrecy 2. Ranged. Sentinel.\nWhile you are engaged with an enemy, Dúnedain Wanderer gains \"<b>Response:</b> After Dúnedain Wanderer readies, heal 1 point of damage from a character you control. Limit once per round.\""
+ },
+ "04002": {
+  "text": "Play only if you control 2 or fewer heroes.\n<b>Action:</b> Discard the top card of your deck to (choose 1): draw 2 cards or add 2 resources to the resource pool of a hero you control. Then, if you control 5 characters or less, deal 2 damage to an enemy in play."
+ },
+ "04003": {
+  "cost": "3",
+  "text": "Secrecy 2.\n<b>Action:</b> Search the top 5 cards of your deck for an ally and put it into play. Then, shuffle your deck."
+ },
+ "04005": {
+  "traits": "Condition.",
+  "text": "Attach to a hero. Limit 1 per hero. Attached hero gets +1 [attack] for each resource token on another copy of Keeping Count that is above the current number of resource tokens on this card. (Limit +5 [attack].)\n<b>Response:</b> After Keeping Count enters play, you may spend 1 resource to search your deck for another copy of Keeping Count and put it into play.\n<b>Forced:</b> After attached hero attacks and destroys an enemy, add a resource to this card."
+ },
+ "04033": {
+  "attack": 2,
+  "defense": 0,
+  "text": "<b>Action:</b> Spend 1 [spirit] resource to give control of Rider of the Mark to another player. Then, discard a shadow card from an enemy engaged with that player. Any player may trigger this action. (Limit once per round.)"
+ },
+ "04007": {
+  "text": "<b>Response:</b> After another player plays an attachment on a hero you control, you may (choose 1): ready 1 of that player's heroes, have that player draw 2 cards, or lower that player's threat by 3."
+ },
+ "04008": {
+  "willpower": 2,
+  "text": "<b>Response:</b> After Ravenhill Scout commits to the quest, move up to 2 progress tokens from one location to another location."
+ },
+ "04035": {
+  "willpower": 1,
+  "attack": 1,
+  "defense": 2,
+  "text": "<b>Action:</b> Exhaust Bombur to choose a location. That location gets -2 [threat] until the end of the phase. (That location does not contribute its [threat] instead if it is an <b><i>Underground</i></b> location.)"
+ },
+ "04009": {
+  "text": "Secrecy 2.\n<b>Action:</b> Look at the top card of the encounter deck. Then, reduce your threat by X, where X is the [threat] of that card."
+ },
+ "04037": {
+  "text": "<b>Action:</b> Shuffle the encounter discard pile into the encounter deck.\n<b>Response:</b> After The End Comes is discarded from the top of your deck, each player draws 2 cards and adds a resource to each of their hero's resource pools. Then, each player discards cards from the top of the encounter deck until an enemy is revealed and puts it into play engaged with them."
+ },
+ "04076": {
+  "text": "You may play [tactics] events in your discard pile as if they were in your hand. After you play an event in this way, remove it from the game."
+ },
+ "04056": {
+  "willpower": 1,
+  "defense": 3,
+  "text": "Sentinel.\nWatcher of the Bruinen does not exhaust to defend and can defend while exhausted.\n<b>Forced:</b> After Watcher of the Bruinen defends, either discard it from play or discard 1 card from your hand."
+ },
+ "04077": {
+  "cost": "3",
+  "text": "<b>Action:</b> Choose and discard 1 card from your hand to draw 1 card. (Limit once per round.)",
+  "_version": "Version A"
+ },
+ "04078": {
+  "cost": "0"
+ },
+ "04054": {
+  "text": "<b>Response:</b> After an ally is discarded or destroyed, ready a hero you control. Until the end of the round, that hero gains +X [willpower], +X [attack], and +X [defense], where X is the ally's cost."
+ },
+ "04055": {
+  "traits": "Item. Artifact.",
+  "text": "Attach to a <b><i>Dúnedain</i></b> hero.\nEach character you control gains +1 [willpower].\nIf attached hero is Aragorn, he gains a [leadership] resource icon."
+ },
+ "04082": {
+  "is_unique": true,
+  "cost": "1",
+  "text": "Attach to a <b><i>Dwarf</i></b> character.\n<b>Response:</b> After you travel to a location, ready attached character. Then, if the active location is an <b><i>Underground</i></b> or <b><i>Mountain</i></b> location, lower your threat by 1."
+ },
+ "04081": {
+  "cost": "4",
+  "text": "Secrecy 2.\n<b>Action:</b> Enemies engaged with you cannot attack you this phase."
+ },
+ "04085": {
+  "traits": "Condition. Song.",
+  "text": "Attach to a hero. Limit 1 per hero.\n<b>Response:</b> After you play Love of Tales from your hand, search the top 10 cards of your deck for a <b><i>Song</i></b> card and add it to your hand.\n<b>Response:</b> After a <b><i>Song</i></b> card is played, exhaust Love of Tales to add 1 resource to attached hero's resource pool and draw 1 card."
+ },
+ "04060": {
+  "cost": "0",
+  "text": "<b>Response:</b> After a location is revealed, exhaust a <b><i>Hobbit</i></b> or <b><i>Ranger</i></b> character to shuffle that location back into the encounter deck. Then, discard 1 card from the encounter deck. If the discarded card is a location or enemy, add it to the staging area."
+ },
+ "04083": {
+  "text": "<b>Action:</b> Exhaust Warden of Healing to heal 1 damage on up to 2 different characters.\n<b>Action:</b> Spend 2 [lore] resources to ready Warden of Healing. (Limit once per round.)"
+ },
+ "04062": {
+  "cost": "3",
+  "text": "Secrecy 2.\nAttach to a hero you control.\nAttached hero collects 1 additional resource during the resource phase each round."
+ },
+ "04110": {
+  "text": "Attach to a <b><i>Noldor</i></b> or <b><i>Silvan</i></b> hero or to Glorfindel. Restricted. If attached character is Glorfindel, Asfaloth loses the restricted keyword.\n<b>Action:</b> Exhaust Asfaloth to put 1 progress on a location in play. Then, you may discard a card from your hand to put an additional progress on that location."
+ },
+ "04137": {
+  "text": "Attach to Elrond. He gains a [spirit] resource icon.\n<b>Action:</b> Exhaust Elrond and Vilya to reveal the top card of your deck. You may spend 1 resource from Elrond's resource pool to immediately play or put into play the revealed card for no cost, if able. Otherwise, move the revealed card to the bottom of your deck."
+ },
+ "04109": {
+  "text": "Attach to a [lore] hero or a <b><i>Healer</i></b> character.\n<b>Action:</b> Discard Healing Herbs and exhaust attached hero to heal all damage on 1 character."
+ },
+ "04104": {
+  "willpower": 1,
+  "attack": 3,
+  "defense": 0,
+  "text": "Ranged.\nTrollshaw Scout does not exhaust to attack and may attack while exhausted.\n<b>Forced:</b> After Trollshaw Scout attacks, either discard it from play or discard 1 card from your hand."
+ },
+ "04129": {
+  "text": "<b>Action:</b> Exhaust X <b><i>Dwarf</i></b> characters to add X resources to a hero's resource pool (limit 3). Then, if you exhausted at least 1 character as part of this effect, draw a card."
+ },
+ "04136": {
+  "cost": "2",
+  "text": "Secrecy 2.\n<b>Action:</b> Look at the top 3 cards of the encounter deck. You may select 1 card and move it to the bottom of the encounter deck. Return any unselected cards to the top of the encounter deck, in any order."
+ },
+ "04132": {
+  "cost": "2",
+  "text": "Secrecy 2.\n<b>Response:</b> After a non-unique enemy attacks you, put that enemy on the bottom of the encounter deck. If your threat is lower than that enemy's engagement cost, set your threat equal to the engagement cost of that enemy."
+ },
+ "04105": {
+  "text": "<b>Response:</b> After a <b><i>Dwarf</i></b> character is declared as an attacker against a non-unique enemy, that enemy does not count its [defense] for this attack."
+ },
+ "04057": {
+  "text": "Attach to a <b><i>Noldor</i></b> or <b><i>Silvan</i></b> character, or to Aragorn. Limit 1 per character.\nAttached character gains ranged.\nIf attached character already has the ranged keyword, it gets +1 [attack] when attacking an enemy not engaged with you."
+ },
+ "11009": {
+  "willpower": 3,
+  "text": "Lindon Navigator does not exhaust to commit to the quest and may commit to the quest while exhausted.\n<b>Forced:</b> After resolving a quest to which Lindon Navigator was committed, either discard it from play or discard 1 card from your hand."
+ },
+ "132004": {
+  "text": "While you control at least 5 <b><i>Dwarf</i></b> characters, Óin gets +1 [attack] and gains the [tactics] resource icon.\n<b>Action:</b> Discard 1 card from the top of your deck to give Óin +1 [willpower] until the end of the phase. Limit twice per round."
+ },
+ "132008": {
+  "traits": "Dwarf. Warrior.",
+  "text": "Sentinel.\nWhile you control at least 5 <b><i>Dwarf</i></b> characters, lower the cost to play Dwalin by 2."
+ },
+ "132005": {
+  "text": "When counting the number of <b><i>Dwarf</i></b> characters you control, Bombur counts as two.\n<b>Response:</b> After Bombur takes any amount of damage, draw a card. Limit once per phase."
+ },
+ "131013": {
+  "text": "Attach to a hero. If attached hero is a <b><i>Dwarf</i></b>, the attached hero gains +1 [willpower].\n<b>Action:</b> Discard Thrór's Map to choose a location in the staging area. Make that location the active location. (If there is another active location, return it to the staging area.)"
+ },
+ "131018": {
+  "text": "<b>Response:</b> After an enemy is revealed from the encounter deck, deal 2 damage to that enemy."
+ },
+ "132011": {
+  "text": "<b>Action:</b> Exhaust a hero you control to shuffle the encounter deck and look at its top card. Place progress tokens on the current quest equal to the revealed card's [threat]. Then, you may either discard that card or return it to the top of the encounter deck."
+ },
+ "132003": {
+  "text": "Ranged.\nWhen Bard the Bowman attacks an enemy not engaged with you, the enemy he attacks gets -2 [defense] until the end of the phase."
+ },
+ "132014": {
+  "text": "Attach to a ranged hero. Restricted. Limit 1 per hero. Attached hero gains +1 [attack] (+2 [attack] if attached hero has the <b><i>Dale</i></b> or <b><i>Esgaroth</i></b> trait).\n<b>Combat Action:</b> Choose an enemy in the staging area. Exhaust Great Yew Bow and attached hero to declare attached hero as an attacker (and resolve its attack) against that enemy."
+ },
+ "05005": {
+  "text": "<b>Planning Action:</b> Reduce the cost of the next <b><i>Gondor</i></b> or <b><i>Rohan</i></b> ally you play this phase by 2. Until the end of the round, each <b><i>Gondor</i></b> character in play gains the <b><i>Rohan</i></b> trait, and each <b><i>Rohan</i></b> character in play gains the <b><i>Gondor</i></b> trait."
+ },
+ "05006": {
+  "text": "<b>Action:</b> Add 1 resource to a hero's resource pool. Then, if each hero you control has the <b><i>Gondor</i></b> trait, draw a card."
+ },
+ "05004": {
+  "text": "Lower the cost to play Citadel Custodian by 1 for each <b><i>Gondor</i></b> ally in play.\n<b>Valour Action:</b> Discard Citadel Custodian to reduce the cost of the next event played this phase to 1."
+ },
+ "05010": {
+  "health": 3,
+  "text": "<b>Action:</b> Discard Damrod from play to choose a non-unique enemy in the staging area. Until the end of the round, that enemy is considered to be out of play.\n<b>Response:</b> When Damrod leaves play, lower your threat by 1 for each enemy in the staging area."
+ },
+ "05013": {
+  "text": "Attach to a <b><i>Gondor</i></b> or <b><i>Dúnedain</i></b> hero. Limit 1 per hero.\n<b>Action:</b> Discard Blood of Númenor to give attached hero +1 [defense] for each resource in its resource pool until the end of the phase."
+ },
+ "05011": {
+  "text": "<b>Planning Action:</b> Each player may exhaust a hero they control to look at the top 10 cards of their deck for an ally and put it into play. Each ally that enters play this way gains +2 [defense] and does not exhaust to defend until the end of the round."
+ },
+ "05016": {
+  "cost": "2"
+ },
+ "06058": {
+  "text": "Attach to a <b><i>Gondor</i></b> or <b><i>Outlands</i></b> hero.\nIf each hero you control has the [leadership] resource icon, Lord of Morthond gains: \"<b>Response:</b> After you play a [lore], [spirit], or [tactics] ally, exhaust Lord of Morthond to draw a card.\""
+ },
+ "06034": {
+  "text": "Play only if each hero you control has the [leadership] icon.\n<b>Action:</b> Ready each ally in play."
+ },
+ "06003": {
+  "text": "<b>Action:</b> Discard 2 resources from the resource pool of a hero you control to add 3 resources to that hero's resource pool. Then, if each hero you control has at least 1 resource in its resource pool, draw a card.",
+  "_version": "Version A"
+ },
+ "06036": {
+  "text": "Play only if each hero you control has the [tactics] icon.\n<b>Action:</b> Until the end of the phase, if the current quest does not have siege, characters you control quest with [attack] instead of [willpower]."
+ },
+ "06059": {
+  "text": "Attach to a [tactics] hero.\nReduce the cost to play Book of Eldacar by 1 for each [tactics] hero you control.\n<b>Response:</b> Discard Book of Eldacar to play any [tactics] event in your discard pile as if it were in your hand."
+ },
+ "06056": {
+  "text": "If each hero you control has the <b><i>Hobbit</i></b> trait, Pippin gains: \"<b>Response:</b> After an enemy engages you, raise your threat by 2 to return it to the staging area. Until the end of the round, that enemy cannot leave the staging area.\"",
+  "_version": "Version A"
+ },
+ "06061": {
+  "willpower": 1,
+  "text": "<b>Response:</b> After an encounter card with surge is revealed from the encounter deck, discard Minas Tirith Lampwright to discard the next card without resolving its effects.",
+  "_version": "Version B"
+ },
+ "06038": {
+  "text": "Play only if each hero you control has the [spirit] icon.\n<b>Action:</b> Until the end of the round, each [spirit] character gains +1 [willpower] and adds their [willpower] to their [defense]."
+ },
+ "06062": {
+  "text": "<b>Response:</b> After a <b><i>Hobbit</i></b> hero you control exhausts to defend an attack, choose another enemy engaged with you and reveal the attacking enemy's shadow card. If that shadow card has no shadow effect, resolve this enemy's attack against the chosen enemy. If that shadow card has a shadow effect, resolve this attack as normal, but cancel all damage done to the defending hero."
+ },
+ "06032": {
+  "traits": "Silvan. Scout.",
+  "text": "Each [lore] or <b><i>Silvan</i></b> hero you control gets -1 threat cost. If each hero you control has the <b><i>Silvan</i></b> trait, reduce your starting threat by 3.\n<b>Setup:</b> Search the top 5 cards of the encounter deck for a non-unique, non-objective encounter card worth no victory points and add it to the victory display. Shuffle the encounter deck."
+ },
+ "06063": {
+  "text": "Ranged.\n<b>Response:</b> After Ithilien Archer is declared as an attacker against an enemy, you may spend X resources to attach a <b><i>Trap</i></b> attachment from your hand to that enemy. X is the printed cost of the attachment."
+ },
+ "06039": {
+  "text": "<b>Response:</b> After a hero you control spends a resource to trigger a card effect, add a resource to a hero's resource pool. You cannot trigger this ability if you have already triggered the ability of a Harbor Master this round."
+ },
+ "06064": {
+  "text": "Play Ithilien Pit into the staging area unattached.\nIf unattached, attach Ithilien Pit to the next eligible enemy that enters the staging area.\nAttached enemy gains +5 engagement cost. Any character may choose attached enemy as the target of an attack."
+ },
+ "06009": {
+  "text": "<b>Action:</b> Draw 1 card for each [lore] hero you control."
+ },
+ "06040": {
+  "text": "Play only if each hero you control has the [lore] icon.\n<b>Action:</b> Until the end of the phase, enemies do not make engagement checks."
+ },
+ "06041": {
+  "text": "While you control a <b><i>Gondor</i></b> hero, White Tower Watchman does not exhaust to quest.\nIf each hero you control belongs to the same sphere of influence, you may assign damage from undefended enemy attacks to White Tower Watchman instead of a hero you control."
+ }
+}

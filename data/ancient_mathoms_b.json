@@ -1,0 +1,22 @@
+{
+ "_readme": "The other version of the Ancient Mathoms cards that have two.",
+ "04077": {
+  "willpower": 3,
+  "defense": 2,
+  "text": "<b>Action:</b> Choose and discard 1 card from your hand to draw 1 card. (Limit once per round.)",
+  "_version": "Version B"
+ },
+ "06003": {
+  "text": "<b>Action:</b> Discard 2 resources from the resource pool of a hero you control to add 3 resources to that hero's resource pool. Then, look at the top card of the encounter deck.",
+  "_version": "Version B"
+ },
+ "06056": {
+  "text": "If each hero you control has the <b><i>Hobbit</i></b> trait, Pippin gains: \"<b>Response:</b> Raise your threat by 2 to choose an enemy. If that enemy is engaged with you, return it to the staging area. Until the end of the round, that enemy cannot leave the staging area.\"",
+  "_version": "Version B"
+ },
+ "06061": {
+  "willpower": 1,
+  "text": "<b>Response:</b> After an encounter card with surge is revealed from the encounter deck, exhaust Minas Tirith Lampwright to name enemy, location, or treachery. If the next encounter card revealed is the named type, you may discard Minas Tirith Lampwright to discard the next card without resolving its effects.",
+  "_version": "Version A"
+ }
+}

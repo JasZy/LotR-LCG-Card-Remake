@@ -5,6 +5,7 @@ cards) are named "<code> - <name>[ (errata)].<ext>", where code is RingsDB's fiv
 code (01001 = Core Set #1, Aragorn; saga boxes have six digits), so card_of(path) finds the card again.
 """
 import json
+import os
 import re
 from pathlib import Path
 
@@ -19,9 +20,15 @@ NOT_BOON = {"143021", "144015", "144014"}  # treasures in other frames: burdens 
 
 CARDS = {c["code"]: c for c in json.loads((DATA / "all_cards.json").read_text(encoding="utf-8"))}
 # data/overrides.json: your own values, per card code and RingsDB field, put over RingsDB's when a
-# card is built ({"01001": {"text": "...", "cost": "3"}}); keys starting with "_" are notes
-OVERRIDES = {k: v for k, v in json.loads((DATA / "overrides.json").read_text(encoding="utf-8")).items()
-             if not k.startswith("_")} if (DATA / "overrides.json").exists() else {}
+# card is built ({"01001": {"text": "...", "cost": "3"}}); keys starting with "_" are notes.
+# The environment's OVERRIDES (files, separated by ";") lays further files on top, field by field,
+# e.g. OVERRIDES=../data/ancient_mathoms.json for the Ancient Mathoms cards
+OVERRIDES = {}
+for _f in [DATA / "overrides.json"] + [Path(p) for p in os.environ.get("OVERRIDES", "").split(";") if p]:
+    if _f.exists() or _f != DATA / "overrides.json":
+        for _code, _fields in json.loads(_f.read_text(encoding="utf-8")).items():
+            if not _code.startswith("_"):
+                OVERRIDES.setdefault(_code, {}).update({k: v for k, v in _fields.items() if not k.startswith("_")})
 for _code in OVERRIDES:
     assert _code in CARDS, f"overrides.json: no card {_code}"
 MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))

@@ -44,6 +44,16 @@ Fields are those of `data/all_cards.json` (`name`, `traits`, `text`, `flavor`, `
 (`<b>`, `<i>`, `[spirit]`, `<cite>`). Rebuild one card with `python build_cards.py ../out ../data 01001`
 (set `CARDS_OUT` to the cards folder), or run everything.
 
+`OVERRIDES` (in the environment) names further override files, separated by `;`, laid on top of
+`data/overrides.json`. The Ancient Mathoms cards (`ancient_mathoms.md`) are in
+`data/ancient_mathoms.json`, with the second version of the four cards that have two in
+`data/ancient_mathoms_b.json`. They are built into their own folder:
+
+```sh
+OVERRIDES=../data/ancient_mathoms.json CARDS_OUT="D:/LotR LCG/Remade Proxies/Ancient Mathoms" \
+  python build_cards.py ../out ../data 01002,01013,...   # the codes in the file
+```
+
 ## Running
 
 Requirements: Python 3.12 with `opencv-contrib-python` 4.11, `numpy` 1.26, `Pillow`, and `IOPaint`
@@ -67,5 +77,5 @@ A scan that was aligned before is not aligned again.
 ## Data
 
 `data/all_cards.json` and `data/packs.json` come from the [RingsDB](https://ringsdb.com) API.
-`data/manifest.json` is made by `manifest.py`. `ancient_mathoms.md` holds reworked card texts for
-reference; the build does not use it.
+`data/manifest.json` is made by `manifest.py`. `ancient_mathoms.md` holds the Ancient Mathoms reworked card
+texts; `scripts/ancient_mathoms.py` turns it into `data/ancient_mathoms.json` (see above).
