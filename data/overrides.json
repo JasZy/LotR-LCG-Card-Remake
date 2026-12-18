@@ -1,0 +1,3 @@
+{
+  "_readme": "Your own card values, put over the RingsDB data when the cards are built. Per card code (as in data/all_cards.json) the RingsDB fields to replace, for example \"01001\": {\"text\": \"<b>Response:</b> ...\", \"cost\": \"3\", \"flavor\": \"...\"}. Text fields take RingsDB markup: <b>, <i>, [willpower] and the other icons, \\n for a new paragraph. Keys starting with _ are notes."
+}

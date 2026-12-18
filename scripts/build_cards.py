@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import titletype
-from cards import alias, card_of, geometry, layout_of, sphere_of
+from cards import alias, card_of, code_of, geometry, layout_of, prepared, sphere_of
 
 OUT, DATA = Path(sys.argv[1]), Path(sys.argv[2])
 # optional: card code prefixes, comma separated ("01" = the core set, "01001" = Aragorn)
@@ -612,15 +612,12 @@ def main():  # contracts.py imports this module for its functions
     for f in SCANS:
         if "(errata)" in f.name and f.name.split(" - ")[0] in PLAIN:
             continue  # the text comes from RingsDB (with the errata) anyway; keep the plain scan's art
-        card = dict(card_of(f))
+        card = prepared(code_of(f), FIXES.get(code_of(f), []))
         if ONLY and not card["code"].startswith(ONLY):
             continue
         if not (OUT / "templates" / f"{layout_of(card)}_{sphere_of(card)}.png").exists():
             skipped.append(f.stem)  # no template for this sphere yet (fellowship, baggins)
             continue
-        for field, bad, good in FIXES.get(card["code"], []):
-            assert bad in card[field], f"{card['code']}: fix no longer matches: {bad}"
-            card[field] = card[field].replace(bad, good)
         img, size = build(card, f)
         rel = ORIGINAL[(card["code"], "(errata)" in f.name)]
         if TYPE_PREFIX:  # review runs: the type in front, so the files sort by type for comparing

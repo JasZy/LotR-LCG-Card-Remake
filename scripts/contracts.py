@@ -23,7 +23,7 @@ REDO = "--templates" in sys.argv
 sys.argv = [a for a in sys.argv if a != "--templates"]  # build_cards reads sys.argv when imported
 import build_cards as bc  # noqa: E402
 import titletype  # noqa: E402
-from cards import CARDS  # noqa: E402
+from cards import CARDS, prepared  # noqa: E402
 
 OUT, DATA = Path(sys.argv[1]), Path(sys.argv[2])
 WORK = OUT / "contracts"
@@ -262,10 +262,7 @@ def main():
     if REDO or not all((WORK / f"contract_{s}.png").exists() for s in ("A", "B", "none")):
         make_templates()
     for m in SCANS:
-        card = dict(CARDS[m["code"]])
-        for field, bad, good in FIXES.get(card["code"], []):
-            assert bad in card[field], f"{card['code']}: fix no longer matches: {bad}"
-            card[field] = card[field].replace(bad, good)
+        card = prepared(m["code"], FIXES.get(m["code"], []))
         side = side_of(m["path"])
         scan = read(ALIGNED / (stem(m) + ".png"))[..., :3]
         img, size = build(card, side, scan)

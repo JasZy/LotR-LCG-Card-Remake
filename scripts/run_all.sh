@@ -27,4 +27,5 @@ if [ -z "$1" ]; then  # the cards with a script of their own
   "$PY" contracts.py $O $D > $O/_contracts.log 2>&1; tail -1 $O/_contracts.log
   "$PY" side_quests.py $O $D > $O/_side_quests.log 2>&1; tail -1 $O/_side_quests.log
   "$PY" treasures_other.py $O $D > $O/_treasures.log 2>&1; tail -1 $O/_treasures.log
+  "$PY" one_ring.py $O $D > $O/_one_ring.log 2>&1; tail -1 $O/_one_ring.log
 fi

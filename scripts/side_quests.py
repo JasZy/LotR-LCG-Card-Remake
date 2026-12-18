@@ -23,7 +23,7 @@ REDO = "--templates" in sys.argv
 sys.argv = [a for a in sys.argv if a != "--templates"]  # build_cards reads sys.argv when imported
 import build_cards as bc  # noqa: E402
 import titletype  # noqa: E402
-from cards import CARDS  # noqa: E402
+from cards import CARDS, prepared  # noqa: E402
 
 OUT, DATA = Path(sys.argv[1]), Path(sys.argv[2])
 WORK = OUT / "side_quests"
@@ -233,12 +233,8 @@ def main():
     if REDO or not list(WORK.glob("psq_*.png")):
         make_templates()
     for m in SCANS:
-        card = dict(CARDS[m["code"]])
-        if not (card.get("flavor") or "").strip() and card["code"] in FLAVOR:
-            card["flavor"] = FLAVOR[card["code"]]
-        for field, bad, good in FIXES.get(card["code"], []) + bc.FIXES.get(card["code"], []):
-            assert bad in card[field], f"{card['code']}: fix no longer matches: {bad}"
-            card[field] = card[field].replace(bad, good)
+        extra = {"flavor": FLAVOR[m["code"]]} if m["code"] in FLAVOR and not (CARDS[m["code"]].get("flavor") or "").strip() else {}
+        card = prepared(m["code"], FIXES.get(m["code"], []) + bc.FIXES.get(m["code"], []), extra)
         scan = read(ALIGNED / (stem(m) + ".png"))[..., :3]
         img, size = build(card, scan)
         rel = Path(m["path"]).relative_to(bc.ROOT).with_suffix("")

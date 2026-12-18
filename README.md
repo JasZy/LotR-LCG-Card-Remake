@@ -22,12 +22,27 @@ The scripts in `scripts/` run in this order (`run_all.sh` runs all of them):
 | 7 | `title_font.py` | Builds the title lettering from the scanned titles (`titletype.py` sets it). |
 | 8 | `icons.py`, `seticons.py` | Averages the inline text icons and each pack's set icon. |
 | 9 | `build_cards.py` | Builds every hero, ally, attachment, event and boon card. |
-| 10 | `contracts.py`, `side_quests.py`, `treasures_other.py` | Card types that have their own layout and only a few scans. |
+| 10 | `contracts.py`, `side_quests.py`, `treasures_other.py`, `one_ring.py` | Card types that have their own layout and only a few scans (The One Ring has only its own). |
 
 Shared helpers: `cards.py` (card lookup, layouts, spheres) and `lama.py` (LaMa inpainting).
 
 `build_cards.py` also holds a list of RingsDB typos, each checked against the scans. A build stops
 with a message if RingsDB fixes one of them.
+
+## Changing card text
+
+`data/overrides.json` replaces any RingsDB field of a card, on top of RingsDB and the typo list:
+
+```json
+{
+  "01001": {"text": "<b>Action:</b> Spend 1 resource to ready Aragorn.", "cost": "12"}
+}
+```
+
+Fields are those of `data/all_cards.json` (`name`, `traits`, `text`, `flavor`, `cost`, `threat`,
+`willpower`, `attack`, `defense`, `health`, `victory`, `illustrator`, …), with RingsDB's markup
+(`<b>`, `<i>`, `[spirit]`, `<cite>`). Rebuild one card with `python build_cards.py ../out ../data 01001`
+(set `CARDS_OUT` to the cards folder), or run everything.
 
 ## Running
 

@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 import contracts as ct  # the template helpers (and build_cards as ct.bc)
-from cards import CARDS
+from cards import CARDS, prepared
 
 bc = ct.bc
 OUT = Path(sys.argv[1])
@@ -234,8 +234,6 @@ def build(card, kind, scan):
     box = B_TEXT if kind == "burden" else C_TEXT
     bc.TEXT_BOX["treasure-other"] = box
     c = dict(card, victory=None)  # Brace prints its victory in the box at the bottom (from the scan)
-    if card["code"] in TRAITS and not card.get("traits"):
-        c["traits"] = TRAITS[card["code"]]
     for size in range(SIZE_MAX, bc.SIZE_MIN - 1, -1):
         blocks, end = bc.layout_text(c, "treasure-other", size)
         if end <= box[3]:
@@ -258,9 +256,8 @@ def main():
     for e in bc.MANIFEST:
         if e["code"] not in ("143021", "144015", "144014"):
             continue
-        card = dict(CARDS[e["code"]])
-        for field, bad, good in bc.FIXES.get(card["code"], []):
-            card[field] = card[field].replace(bad, good)
+        extra = {"traits": TRAITS[e["code"]]} if e["code"] in TRAITS and not CARDS[e["code"]].get("traits") else {}
+        card = prepared(e["code"], bc.FIXES.get(e["code"], []), extra)
         if e["code"] == "144014":
             kind, scan = "boon", ct.read(e["path"])[..., :3]
         else:

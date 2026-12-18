@@ -18,6 +18,12 @@ REFERENCE = {"hero": "01001", "ally": "01014", "event": "01023", "attachment": "
 NOT_BOON = {"143021", "144015", "144014"}  # treasures in other frames: burdens (treachery), a boon event
 
 CARDS = {c["code"]: c for c in json.loads((DATA / "all_cards.json").read_text(encoding="utf-8"))}
+# data/overrides.json: your own values, per card code and RingsDB field, put over RingsDB's when a
+# card is built ({"01001": {"text": "...", "cost": "3"}}); keys starting with "_" are notes
+OVERRIDES = {k: v for k, v in json.loads((DATA / "overrides.json").read_text(encoding="utf-8")).items()
+             if not k.startswith("_")} if (DATA / "overrides.json").exists() else {}
+for _code in OVERRIDES:
+    assert _code in CARDS, f"overrides.json: no card {_code}"
 MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
 
 
@@ -42,6 +48,24 @@ def alias(*tables):
         for new, old in SAME_AS.items():
             if old in t and new not in t:
                 t[new] = t[old]
+
+
+def prepared(code, fixes=(), extra=None):
+    """The card as it is built: RingsDB's data, the typo fixes (field, wrong, right), the script's own
+    additions (extra: field -> value, where RingsDB lacks something), then data/overrides.json.
+    A fix or addition for a field that overrides.json sets is skipped."""
+    card = dict(CARDS[code])
+    mine = OVERRIDES.get(code, {})
+    for field, bad, good in fixes:
+        if field in mine:
+            continue
+        assert bad in (card.get(field) or ""), f"{code}: fix no longer matches: {bad}"
+        card[field] = card[field].replace(bad, good)
+    for field, value in (extra or {}).items():
+        if field not in mine:
+            card[field] = value
+    card.update(mine)
+    return card
 
 
 def code_of(path):
