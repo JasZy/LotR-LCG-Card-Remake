@@ -94,16 +94,21 @@ def central(mask, r):
     return keep
 
 
-def icon_only(a, thr=0.3):
+ICON_MARGIN = {"lore": 0.35}  # icons with separate parts beside the main shape (the book's page edges):
+                              # the box the parts may lie in is widened by this share of its width
+
+
+def icon_only(a, thr=0.3, margin=0.0):
     """The largest piece of ink and the pieces inside its box: no neighbouring letters or commas."""
     n, lab, st, cen = cv2.connectedComponentsWithStats((a > thr).astype(np.uint8))
     if n < 2:
         return a
     big = 1 + int(np.argmax(st[1:, 4]))
     x, y, w, h = st[big, :4]
+    x, w = x - w * margin, w * (1 + 2 * margin)
     keep = np.zeros(a.shape, bool)
     for i in range(1, n):
-        if x <= cen[i][0] <= x + w and y <= cen[i][1] <= y + h:
+        if x <= cen[i][0] <= x + w and y <= cen[i][1] <= y + h and (i == big or st[i, 4] >= 40 or margin == 0):
             keep |= lab == i
     return np.where(cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, a, 0)
 
@@ -215,7 +220,7 @@ def average(cuts):
     for i in range(1, n):
         if abs(cen[i][0] - S / 2) < H * 0.75 and abs(cen[i][1] - S / 2) < H * 0.6 and st[i, 4] > 15:
             keepm[lab == i] = 1
-    sharp = icon_only(sharp * cv2.dilate(keepm, np.ones((3, 3), np.uint8)))
+    sharp = icon_only(sharp * cv2.dilate(keepm, np.ones((3, 3), np.uint8)), margin=ICON_MARGIN.get(DEBUG_NAME[0], 0.0))
     if DEBUG:
         cv2.imwrite(str(DEBUG / f"{DEBUG_NAME[0]}_median.png"), (med * 255).clip(0, 255).astype(np.uint8))
     return trim(cv2.GaussianBlur(sharp, (0, 0), 0.5)), len(keep), len(cuts)
