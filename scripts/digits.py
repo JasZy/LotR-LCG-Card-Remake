@@ -174,6 +174,15 @@ def centred(colour, a):
 
 def average(samples, sharp=0.8, shading=0.0):
     """samples: list of (colour or None, alpha), centred. Line up, drop outliers, average, sharpen."""
+    H = max(a.shape[0] for _, a in samples)
+    W = max(a.shape[1] for _, a in samples)
+    def pad(img):  # a sample cut at the scan's edge comes out smaller: pad it to the others' size
+        if img is None or img.shape[:2] == (H, W):
+            return img
+        t, l = (H - img.shape[0]) // 2, (W - img.shape[1]) // 2
+        return cv2.copyMakeBorder(img, t, H - img.shape[0] - t, l, W - img.shape[1] - l,
+                                  cv2.BORDER_REPLICATE if img.ndim == 3 else cv2.BORDER_CONSTANT)
+    samples = [(pad(c), pad(a)) for c, a in samples]
     ref = samples[0][1]
     for _ in range(2):  # line up on the running mean
         lined = []
@@ -200,7 +209,10 @@ def average(samples, sharp=0.8, shading=0.0):
         cols = np.stack([c[..., :3] for c, _ in good])
         colour = (cols * w).sum(0) / w.sum(0)
         if shading:  # averaging flattens the face's bevel shading: bring its contrast back
-            colour = colour + shading * (colour - cv2.GaussianBlur(colour, (0, 0), 3))
+            # blurred within the face only: the dark ground outside must not darken the digit's rim
+            fa = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), 3)[..., None] + 1e-4
+            face = cv2.GaussianBlur(colour * alpha[..., None], (0, 0), 3) / fa
+            colour = colour + shading * (colour - face) * (alpha[..., None] > 0.05)
         shade = np.median(np.stack([c[..., 3] for c, _ in good]), axis=0) / 255
     return colour, alpha, shade, len(good), len(samples)
 
@@ -208,52 +220,59 @@ def average(samples, sharp=0.8, shading=0.0):
 # bright white faces with a hard edge and bevel shading on the scans: the scan's own colour (no
 # dimming to the template slot), more sharpening of edge and shading, a crisper shadow
 CRISP = {"cost_ally", "cost_attachment", "cost_event"}
-scans = [f for f in sorted((OUT / "aligned").glob("*/*.png")) if "(errata)" not in f.name]
-samples, centres = {}, {}  # (kind, value) -> [...]; slot name per layout -> [ink centres]
-for f in scans:
-    card = card_of(f)
-    layout = layout_of(card)
-    tpl_path = OUT / "templates" / f"{layout}_{sphere_of(card)}.png"
-    if not tpl_path.exists():
-        continue  # no template for this sphere (fellowship, baggins): its slots cannot be matched
-    scan = read(f)
-    tpl = read(tpl_path)
-    for slot, (cx, cy, rx, ry) in SLOTS[layout]["number_ovals_cx_cy_rx_ry"].items():
-        v = value_of(card, slot)
-        if v is None:
-            continue
-        rx = WIDE.get((layout, slot), rx)
-        col, a = cut_light(tpl, scan, cx, cy, rx, ry, white=layout == "event", thin=slot == "threat",
-                           raw_face=kind_of(layout, slot) in CRISP)
-        c = ink_centre(a)
-        if c is None:
-            print("no digit:", f.stem, slot)
-            continue
-        x0, y0, _, _ = slot_box(cx, cy, rx, ry)
-        # placed by baseline: the middle of the ink across, its bottom row
-        centres.setdefault(f"{geometry(layout)}.{slot}", []).append((x0 + c[0], y0 + ink_bottom(a)))
-        samples.setdefault((kind_of(layout, slot), v), []).append(centred(col, a))
-    if layout in ("hero", "ally"):
-        for stat, (y0, y1) in STAT_ROWS.items():
-            v = value_of(card, stat)
-            a = cut_ink(scan, STAT_X[0], y0, STAT_X[1], y1)
-            c = ink_centre(a)
-            if v is None or c is None:
+
+
+def main():
+    scans = [f for f in sorted((OUT / "aligned").glob("*/*.png")) if "(errata)" not in f.name]
+    samples, centres = {}, {}  # (kind, value) -> [...]; slot name per layout -> [ink centres]
+    for f in scans:
+        card = card_of(f)
+        layout = layout_of(card)
+        tpl_path = OUT / "templates" / f"{layout}_{sphere_of(card)}.png"
+        if not tpl_path.exists():
+            continue  # no template for this sphere (fellowship, baggins): its slots cannot be matched
+        scan = read(f)
+        tpl = read(tpl_path)
+        for slot, (cx, cy, rx, ry) in SLOTS[layout]["number_ovals_cx_cy_rx_ry"].items():
+            v = value_of(card, slot)
+            if v is None:
                 continue
-            centres.setdefault(f"stat.{stat}", []).append((STAT_X[0] + c[0], y0 + ink_bottom(a)))
-            # one crop size for every stat row: 90 x 120 around the ink
-            big = np.zeros((a.shape[0] + 120, a.shape[1] + 90), np.float32)
-            big[60:60 + a.shape[0], 45:45 + a.shape[1]] = a
-            bx, by = int(round(c[0])) + 45, int(round(c[1])) + 60
-            a = big[by - 60:by + 60, bx - 45:bx + 45]
-            samples.setdefault(("stat", v), []).append(centred(None, a))
+            rx = WIDE.get((layout, slot), rx)
+            col, a = cut_light(tpl, scan, cx, cy, rx, ry, white=layout == "event", thin=slot == "threat",
+                               raw_face=kind_of(layout, slot) in CRISP)
+            c = ink_centre(a)
+            if c is None:
+                print("no digit:", f.stem, slot)
+                continue
+            x0, y0, _, _ = slot_box(cx, cy, rx, ry)
+            # placed by baseline: the middle of the ink across, its bottom row
+            centres.setdefault(f"{geometry(layout)}.{slot}", []).append((x0 + c[0], y0 + ink_bottom(a)))
+            samples.setdefault((kind_of(layout, slot), v), []).append(centred(col, a))
+        if layout in ("hero", "ally"):
+            for stat, (y0, y1) in STAT_ROWS.items():
+                v = value_of(card, stat)
+                a = cut_ink(scan, STAT_X[0], y0, STAT_X[1], y1)
+                c = ink_centre(a)
+                if v is None or c is None:
+                    continue
+                centres.setdefault(f"stat.{stat}", []).append((STAT_X[0] + c[0], y0 + ink_bottom(a)))
+                # one crop size for every stat row: 90 x 120 around the ink
+                big = np.zeros((a.shape[0] + 120, a.shape[1] + 90), np.float32)
+                big[60:60 + a.shape[0], 45:45 + a.shape[1]] = a
+                bx, by = int(round(c[0])) + 45, int(round(c[1])) + 60
+                a = big[by - 60:by + 60, bx - 45:bx + 45]
+                samples.setdefault(("stat", v), []).append(centred(None, a))
 
-for (kind, v), ss in sorted(samples.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
-    colour, alpha, shade, used, total = average(ss, **({"sharp": 2.0, "shading": 1.0} if kind in CRISP else {}))
-    cv2.imwrite(str(DIG / f"{kind}_{v}.png"),
-                np.dstack([colour.clip(0, 255), alpha * 255]).round().astype(np.uint8))
-    cv2.imwrite(str(DIG / f"{kind}_{v}_shade.png"), (shade * 255).round().clip(0, 255).astype(np.uint8))
-    print(f"{kind:16} {str(v):3} from {used}/{total}")
+    for (kind, v), ss in sorted(samples.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
+        colour, alpha, shade, used, total = average(ss, **({"sharp": 2.0, "shading": 1.0} if kind in CRISP else {}))
+        cv2.imwrite(str(DIG / f"{kind}_{v}.png"),
+                    np.dstack([colour.clip(0, 255), alpha * 255]).round().astype(np.uint8))
+        cv2.imwrite(str(DIG / f"{kind}_{v}_shade.png"), (shade * 255).round().clip(0, 255).astype(np.uint8))
+        print(f"{kind:16} {str(v):3} from {used}/{total}")
 
-json.dump({k: [float(np.mean([p[0] for p in v])), float(np.mean([p[1] for p in v]))]
-           for k, v in centres.items()}, open(DIG / "digits.json", "w"), indent=1)
+    json.dump({k: [float(np.mean([p[0] for p in v])), float(np.mean([p[1] for p in v]))]
+               for k, v in centres.items()}, open(DIG / "digits.json", "w"), indent=1)
+
+
+if __name__ == "__main__":  # encounter_digits.py imports the helpers
+    main()

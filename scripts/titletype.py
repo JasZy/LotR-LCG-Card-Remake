@@ -46,6 +46,29 @@ def _load(font_dir):
     return _cache[font_dir]
 
 
+def _fallback(ch, m, glyphs):
+    """A character no scanned title has (the encounter cards: Injured Companion, It Likes
+    Riddles?, "Seize Them!"): a small letter is its capital at small-capital size (as the h);
+    anything else is set in Times New Roman Bold with capitals the lettering's height."""
+    k, K = f"{ord(ch):04x}", f"{ord(ch.upper()):04x}"
+    if ch.islower() and K in glyphs:
+        r = m["small_ratio"]
+        G = m["glyphs"][K]
+        w, h = max(1, round(G["width"] * r)), max(1, round(G["height"] * r))
+        glyphs[k] = cv2.resize(glyphs[K], (w, h), interpolation=cv2.INTER_AREA)
+        m["glyphs"][k] = {"width": w, "height": h, "top": round(G["top"] * r)}
+        return
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype("C:/Windows/Fonts/timesbd.ttf", int(round(m["cap"] / 0.66)))
+    im = Image.new("L", (int(m["cap"] * 3), int(m["cap"] * 3)), 0)
+    ImageDraw.Draw(im).text((m["cap"], m["cap"] * 2), ch, font=f, fill=255, anchor="ls")
+    a = np.array(im, np.float32) / 255
+    ys, xs = np.nonzero(a > 0.05)
+    glyphs[k] = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    m["glyphs"][k] = {"width": int(xs.max() - xs.min() + 1), "height": int(ys.max() - ys.min() + 1),
+                      "top": int(ys.min() - m["cap"] * 2)}
+
+
 def render(text, cap_px, font_dir, tracking=1.0):
     m, glyphs = _load(str(font_dir))
     s = cap_px / m["cap"]
@@ -57,7 +80,7 @@ def render(text, cap_px, font_dir, tracking=1.0):
             continue
         k = f"{ord(ch):04x}"
         if k not in glyphs:
-            raise KeyError(f"no glyph for {ch!r}")
+            _fallback(ch, m, glyphs)
         gm = m["glyphs"][k]
         img = cv2.resize(glyphs[k], (max(1, round(gm["width"] * s)), max(1, round(gm["height"] * s))),
                          interpolation=cv2.INTER_AREA)

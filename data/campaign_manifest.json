@@ -1,0 +1,515 @@
+[
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\01 - Core Set\\Quest\\core_set_campaign_cards-1.jpg",
+  "code": "RevCore-129",
+  "side": "A",
+  "group": "revcore",
+  "errata": false,
+  "type": "campaign",
+  "name": "Passage Through Mirkwood"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\01 - Core Set\\Quest\\core_set_campaign_cards-2.jpg",
+  "code": "RevCore-129",
+  "side": "B",
+  "group": "revcore",
+  "errata": false,
+  "type": "campaign",
+  "name": "Passage Through Mirkwood"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\01 - Core Set\\Quest\\core_set_campaign_cards-3.jpg",
+  "code": "RevCore-130",
+  "side": "A",
+  "group": "revcore",
+  "errata": false,
+  "type": "campaign",
+  "name": "Journey Along the Anduin"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\01 - Core Set\\Quest\\core_set_campaign_cards-4.jpg",
+  "code": "RevCore-130",
+  "side": "B",
+  "group": "revcore",
+  "errata": false,
+  "type": "campaign",
+  "name": "Journey Along the Anduin"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\01 - Core Set\\Quest\\core_set_campaign_cards-5.jpg",
+  "code": "RevCore-131",
+  "side": "A",
+  "group": "revcore",
+  "errata": false,
+  "type": "campaign",
+  "name": "Escape from Dol Guldur"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\01 - Core Set\\Quest\\core_set_campaign_cards-6.jpg",
+  "code": "RevCore-131",
+  "side": "B",
+  "group": "revcore",
+  "errata": false,
+  "type": "campaign",
+  "name": "Escape from Dol Guldur"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\01 - The Black Riders\\Quest\\030 - A Shadow of the Past.jpg",
+  "code": "TBR-030",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "A Shadow of the Past"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\01 - The Black Riders\\Quest\\030 - Reverse.jpg",
+  "code": "TBR-030",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "A Shadow of the Past"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\01 - The Black Riders\\Quest\\044 - A Knife in the Dark.jpg",
+  "code": "TBR-044",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "A Knife in the Dark"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\01 - The Black Riders\\Quest\\044 - Reverse.jpg",
+  "code": "TBR-044",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "A Knife in the Dark"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\01 - The Black Riders\\Quest\\056 - Flight to the Ford.jpg",
+  "code": "TBR-056",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Flight to the Ford"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\01 - The Black Riders\\Quest\\056 - Reverse.jpg",
+  "code": "TBR-056",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Flight to the Ford"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\02 - The Road Darkens\\Quest\\019 - Reverse.jpg",
+  "code": "RD-019",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Ring Goes South"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\02 - The Road Darkens\\Quest\\019 - The Ring Goes South.jpg",
+  "code": "RD-019",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Ring Goes South"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\02 - The Road Darkens\\Quest\\039 - Journey in the Dark.jpg",
+  "code": "RD-039",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Journey in the Dark"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\02 - The Road Darkens\\Quest\\039 - Reverse.jpg",
+  "code": "RD-039",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Journey in the Dark"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\02 - The Road Darkens\\Quest\\060 - Breaking of the Fellowship.jpg",
+  "code": "RD-060",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Breaking of the Fellowship"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\02 - The Road Darkens\\Quest\\060 - Reverse.jpg",
+  "code": "RD-060",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Breaking of the Fellowship"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\03 - The Treason of Saruman\\Quest\\071 - Reverse.jpg",
+  "code": "ToS-071",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Uruk-hai"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\03 - The Treason of Saruman\\Quest\\071 - The Uruk-hai.jpg",
+  "code": "ToS-071",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Uruk-hai"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\03 - The Treason of Saruman\\Quest\\077 - Helm_s Deep.jpg",
+  "code": "ToS-077",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Helm's Deep"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\03 - The Treason of Saruman\\Quest\\077 - Reverse.jpg",
+  "code": "ToS-077",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Helm's Deep"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\03 - The Treason of Saruman\\Quest\\081 - Reverse.jpg",
+  "code": "ToS-081",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Road to Isengard"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\03 - The Treason of Saruman\\Quest\\081 - The Road to Isengard.jpg",
+  "code": "ToS-081",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Road to Isengard"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\067 - Reverse.jpg",
+  "code": "TLoS-067",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Passage of the Marshes"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\067 - The Passage of the Marshes (errata).jpg",
+  "code": "TLoS-067",
+  "side": "A",
+  "group": "saga",
+  "errata": true,
+  "type": "campaign",
+  "name": "The Passage of the Marshes"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\067 - The Passage of the Marshes.jpg",
+  "code": "TLoS-067",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Passage of the Marshes"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\069 - Journey to the Cross-roads.jpg",
+  "code": "TLoS-069",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Journey to the Cross-roads"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\069 - Reverse.jpg",
+  "code": "TLoS-069",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Journey to the Cross-roads"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\073 - Reverse.jpg",
+  "code": "TLoS-073",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Shelob's Lair"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\04 - The Land of Shadow\\Quest\\073 - Shelob_s Lair.jpg",
+  "code": "TLoS-073",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Shelob's Lair"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\05 - The Flame of the West\\Quest\\066 - Reverse.jpg",
+  "code": "TFotW-066",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Passing of the Grey Company"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\05 - The Flame of the West\\Quest\\066 - The Passing of the Grey Company.jpg",
+  "code": "TFotW-066",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Passing of the Grey Company"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\05 - The Flame of the West\\Quest\\070 - Reverse.jpg",
+  "code": "TFotW-070",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Siege of Gondor"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\05 - The Flame of the West\\Quest\\070 - The Siege of Gondor.jpg",
+  "code": "TFotW-070",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Siege of Gondor"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\05 - The Flame of the West\\Quest\\078 - Reverse.jpg",
+  "code": "TFotW-078",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Battle of the Pelennor Fields"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\05 - The Flame of the West\\Quest\\078 - The Battle of the Pelennor Fields.jpg",
+  "code": "TFotW-078",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Battle of the Pelennor Fields"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\069 - Reverse.jpg",
+  "code": "TMoF-069",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Tower of Cirith Ungol"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\069 - The Tower of Cirith Ungol.jpg",
+  "code": "TMoF-069",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Tower of Cirith Ungol"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\074 - Reverse.jpg",
+  "code": "TMoF-074",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Black Gate Opens"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\074 - The Black Gate Opens.jpg",
+  "code": "TMoF-074",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Black Gate Opens"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\079 - Mount Doom.jpg",
+  "code": "TMoF-079",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Mount Doom"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\079 - Reverse.jpg",
+  "code": "TMoF-079",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Mount Doom"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\080 - Epic Multiplayer Mode.jpg",
+  "code": "TMoF-080",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Epic Multiplayer Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\20 - The Lord of the Rings Saga\\06 - The Mountain of Fire\\Quest\\080 - Reverse.jpg",
+  "code": "TMoF-080",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Epic Multiplayer Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\04 - Fog on the Barrow-downs\\Quest\\020 - Fog on the Barrow-downs (Reverse).jpg",
+  "code": "FotBD-020",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Fog on the Barrow-downs"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\04 - Fog on the Barrow-downs\\Quest\\020 - Fog on the Barrow-downs.jpg",
+  "code": "FotBD-020",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Fog on the Barrow-downs"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\05 - The Old Forest\\Quest\\023 - The Old Forest (Reverse).jpg",
+  "code": "TOF-023",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Old Forest"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\05 - The Old Forest\\Quest\\023 - The Old Forest.jpg",
+  "code": "TOF-023",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "The Old Forest"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\08 - The Siege of Annuminas\\Quest\\001 - Standard Game Mode (Reverse).jpg",
+  "code": "TSoA-001",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "gencon-setup",
+  "name": "Standard Game Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\08 - The Siege of Annuminas\\Quest\\001 - Standard Game Mode.jpg",
+  "code": "TSoA-001",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "gencon-setup",
+  "name": "Standard Game Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\08 - The Siege of Annuminas\\Quest\\002 - Epic Multiplayer Mode (Reverse).jpg",
+  "code": "TSoA-002",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "gencon-setup",
+  "name": "Epic Multiplayer Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\08 - The Siege of Annuminas\\Quest\\002 - Epic Multiplayer Mode.jpg",
+  "code": "TSoA-002",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "gencon-setup",
+  "name": "Epic Multiplayer Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\09 - Attack on Dol Guldur\\Quest\\000 - Epic Multiplayer Mode (Reverse).jpg",
+  "code": "AoDG-032",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Epic Multiplayer Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\09 - Attack on Dol Guldur\\Quest\\000 - Epic Multiplayer Mode.jpg",
+  "code": "AoDG-032",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Epic Multiplayer Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\09 - Attack on Dol Guldur\\Quest\\000 - Standard Game Mode (Reverse).jpg",
+  "code": "AoDG-031",
+  "side": "B",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Standard Game Mode"
+ },
+ {
+  "path": "D:\\LotR LCG\\Enhanced Proxies\\21 - Standalone Scenarios\\09 - Attack on Dol Guldur\\Quest\\000 - Standard Game Mode.jpg",
+  "code": "AoDG-031",
+  "side": "A",
+  "group": "saga",
+  "errata": false,
+  "type": "campaign",
+  "name": "Standard Game Mode"
+ }
+]

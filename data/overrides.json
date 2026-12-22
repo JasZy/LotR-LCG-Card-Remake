@@ -1,3 +1,7 @@
 {
-  "_readme": "Your own card values, put over the RingsDB data when the cards are built. Per card code (as in data/all_cards.json) the RingsDB fields to replace, for example \"01001\": {\"text\": \"<b>Response:</b> ...\", \"cost\": \"3\", \"flavor\": \"...\"}. Text fields take RingsDB markup: <b>, <i>, [willpower] and the other icons, \\n for a new paragraph. Keys starting with _ are notes."
+  "_readme": "Your own card values, put over the RingsDB data when the cards are built. Per card code (as in data/all_cards.json) the RingsDB fields to replace, for example \"01001\": {\"text\": \"<b>Response:</b> ...\", \"cost\": \"3\", \"flavor\": \"...\"}. Text fields take RingsDB markup: <b>, <i>, [willpower] and the other icons, \\n for a new paragraph. Keys starting with _ are notes.",
+  "ASoCH-127": {
+    "text": "Boarding 2. Cannot have attachments.\n<b>When Revealed:</b> Search the encounter deck and discard pile for a Dol Amroth objective and add it to the staging area. Then, attach Heavy Cruiser to that objective, guarding it. Shuffle the encounter deck.",
+    "_note": "Hall of Beorn has the typo \"Crusier\"; the scan says Cruiser"
+  }
 }

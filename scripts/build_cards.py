@@ -36,7 +36,12 @@ ONLY = tuple(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
 CARDS = Path(os.environ.get("CARDS_OUT") or OUT / "cards")
 # (user 2026-12-18: no PNG any more; add "png": {"format": "PNG", "compress_level": 6} for a lossless master)
 FORMATS = {"jpg": {"format": "JPEG", "quality": 95, "subsampling": 0}}  # q95, 4:4:4
-DPI = (300, 300)  # as the scans are tagged
+# The scans are about 2% too wide for their height: matched against the official images on RingsDB
+# and Hall of Beorn, the art is scaled 1.6% (player cards) to 2.2% (encounter cards) more across
+# than down. save() narrows every card by WIDTH_SCALE (build_encounter.py sets its own); the height
+# and the bleed stay. At 575 dpi the 88 mm card is ~1990 px high, the image ~69 x 94.5 mm with bleed
+WIDTH_SCALE = 1 / 1.0166
+DPI = (575, 575)
 SLOTS = json.loads((OUT / "templates" / "slots.json").read_text())
 FONT_DIR = OUT / "font"
 TITLE_M = json.loads((FONT_DIR / "metrics.json").read_text())
@@ -48,22 +53,35 @@ CARD_EDGE = (80, 76, 1488, 2044)  # x0 y0 x1 y1: the printed card; outside it is
 BLEED_GROWTH = 0.6                 # blur (sigma, px) along the edge per px outside the card
 BLEED_SIGMAS = (1.5, 4, 10, 20, 35, 55)
 TYPE_PREFIX = False                # True: file names start with the type (hero, ally...) for reviewing
-ART_OVERLAP, ART_FADE = 4, 2.5  # px the art reaches over the template edge; softness of that fade
+ART_OVERLAP, ART_FADE = 0, 0.7  # the template masks are hand-finished (final_masks.py): used as drawn, only anti-aliased
 
 TITLE_AREA = {"hero": [335, 1243, 1190, 1326], "ally": [335, 1243, 1190, 1326],
               "attachment": [420, 165, 1260, 250], "event": [188, 320, 292, 990]}
-TITLE_MAX_W = {"hero": 820, "ally": 820, "attachment": 800, "event": 640}
+VERTICAL_TITLE = {"event"}  # titles set sideways, reading upward (build_encounter adds the treachery)
+# long titles are squeezed to the widest the scans print (Galdor of the Havens, In Service of the Steward)
+TITLE_MAX_W = {"hero": 760, "ally": 820, "attachment": 745, "event": 640}
 # text box: x0, x1, y_top, y_bottom; heroes keep clear of the sphere icon bottom left
-TEXT_BOX = {"hero": (205, 1300, 1378, 1878), "ally": (205, 1300, 1378, 1878),
-            "event": (205, 1300, 1330, 1880), "attachment": (200, 1300, 1268, 1878)}
+# (the scans' lines reach x 1340: Sneak Attack's flavour, Swift Raider)
+TEXT_BOX = {"hero": (205, 1340, 1378, 1878), "ally": (205, 1340, 1378, 1878),
+            "event": (228, 1372, 1330, 1880), "attachment": (200, 1340, 1268, 1878),
+            "treasure-hobbit": (200, 1300, 1268, 1800)}  # the set icon sits bottom right
 alias(TITLE_AREA, TITLE_MAX_W, TEXT_BOX, TITLE_M["layouts"])
+SCAN_TITLE = set()  # layouts whose title bar is marked as card art: the scan's printed title stays
 HERO_ICON = (330, 1785)  # below y 1785, hero lines start at x 330
-SIZE_MAX, SIZE_MIN = 64, 30
+# body text: the originals set it at about 60 px (cap height 40) with lines 1.07 x the size apart, and only go
+# smaller when the text does not fit (measured on the scans: line pitch clusters at 64, 60 and 56 px)
+SIZE_MAX, SIZE_MIN = 60, 30
+LEAD = 1.07
+# flavour: 48 px under a 60 px body, lines one size apart (Sneak Attack, Aragorn)
+FLAVOR_SCALE, FLAVOR_LEAD = 0.8, 1.0
 # footer, after the layout of the official cards: black band under the frame
 FOOTER_TOP = 2004                   # below the frame's bottom line
 FOOTER_BASELINE = 2033  # capitals centred in the band 2004..2044 (2044 is the cut)
 FOOTER_SIZE = 28                    # Times, px
-FOOTER_LEFT, FOOTER_RIGHT = 131, 1410
+# official cards (RingsDB images, 2026-12-21): the illustrator starts at x 179; the card number is set
+# from a fixed left edge (x ~1270, its right end moves with the digits) with the set icon just left of it
+FOOTER_LEFT, FOOTER_RIGHT = 176, 1410
+FOOTER_NUMBER_X = 1270  # left edge of the card number; None: the number ends at FOOTER_RIGHT
 FOOTER_WHITE = 235
 # copyright year: the pack's release year (data/packs.json, RingsDB); a pack whose printed year
 # differs goes in YEAR_FIX
@@ -89,11 +107,15 @@ def copyright_line(pack_code):
 
 # ---------- helpers ----------
 
-def save(path, img, **opts):
+def save(path, img, narrowed=None, **opts):
     """Write (BGR image, PIL options) via a temporary file and swap it in; retry while a viewer
     briefly holds the file."""
     tmp = path.with_suffix(".tmp" + path.suffix)
     buf = io.BytesIO()
+    if narrowed is None:  # (build() makes the finished card's width itself)
+        narrowed = img.shape[1] == final_w()
+    if WIDTH_SCALE != 1 and not narrowed:
+        img = cv2.resize(img, (round(img.shape[1] * WIDTH_SCALE), img.shape[0]), interpolation=cv2.INTER_AREA)
     Image.fromarray(img[..., ::-1]).save(buf, dpi=DPI, **opts)
     for attempt in range(20):
         try:
@@ -118,6 +140,11 @@ def font(style, size, _cache={}):
     if key not in _cache:
         _cache[key] = ImageFont.truetype(FONTS + FACE[style], size)
     return _cache[key]
+
+
+# icons drawn larger than the text's 0.78 em: spirit's star is whole now (icons.point_symmetric),
+# 102 px where the cut-off one was 80
+ICON_SCALE = {"spirit": 1.25}
 
 
 def icon(name, _cache={}):
@@ -193,7 +220,7 @@ def measure(tok, size):
     kind, a, text, _ = tok
     if kind == "icon":
         ic = icon(a)
-        h = size * 0.78
+        h = size * 0.78 * ICON_SCALE.get(a, 1)
         return ic.shape[1] * h / ic.shape[0]
     return font(a, size).getlength(text)
 
@@ -204,19 +231,54 @@ def wrap(toks, size, left_at, right, y0, leading):
     space = font("r", size).getlength(" ")
     left = left_at(y)
     x = left
-    for t in toks:
-        w = measure(t, size)
+    # tokens with no space between them stay on one line together (an opening quote and the bold
+    # word after it, a word and its icon)
+    units, u = [], []
+    for i, t in enumerate(toks):
+        u.append(t)
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        number_icon = t[0] == "word" and re.fullmatch(r"[+\-–−]?(\d+|X)", t[2]) and nxt is not None and nxt[0] == "icon"
+        if t[3] and not number_icon:  # "+3 [attack]": the number keeps its icon
+            units.append(u)
+            u = []
+    if u:
+        units.append(u)
+    for unit in units:
+        ws = [measure(t, size) for t in unit]
+        w = sum(ws)
         if cur and x + w > (right(y) if callable(right) else right):  # side quests: right edge by line
             lines.append((y, cur))
             y += leading
             left = left_at(y)
             cur, x = [], left
-        cur.append((x, t, w))
-        x += w + (space if t[3] else 0)
+        for t, wt in zip(unit, ws):
+            cur.append((x, t, wt))
+            x += wt + (space if t[3] else 0)
     if cur:
         lines.append((y, cur))
         y += leading
     return lines, y
+
+
+def ink_rows(f, ch):
+    """Top and bottom of a glyph's ink, relative to the baseline (rendered, so exact)."""
+    asc = f.getmetrics()[0]
+    im = Image.new("L", (int(f.size * 2), int(f.size * 2)))
+    ImageDraw.Draw(im).text((f.size // 4, asc), ch, font=f, fill=255, anchor="ls")
+    a = np.asarray(im, np.float32) / 255
+    rows = a.max(1)
+    ys = np.nonzero(rows > 0.5)[0]
+    return ys[0] - asc, ys[-1] + 1 - asc, a.sum(0).max()  # last: ink thickness (column sum)
+
+
+def dash_bar(f, ch, _cache={}):
+    """A dash bar as thick as the font's hyphen, at the dash's own height."""
+    key = (f.path, f.size, ch)
+    if key not in _cache:
+        _, _, th = ink_rows(f, "-")
+        d0, d1, _ = ink_rows(f, ch)
+        _cache[key] = (th * 0.85, (d0 + d1) / 2)
+    return _cache[key]
 
 
 def draw_tokens(mask, lines, size):
@@ -229,17 +291,29 @@ def draw_tokens(mask, lines, size):
             if t[0] == "word":
                 f = font(t[1], size)
                 d.text((x, base), t[2], font=f, fill=255, anchor="ls")
+                for i, ch in enumerate(t[2]):  # Times' dashes are hairlines (italic: ~1 px): redraw them as bars
+                    if ch in "\u2013\u2014":
+                        th, mid = dash_bar(f, ch)
+                        x0 = x + f.getlength(t[2][:i]) + size * 0.02
+                        x1 = x + f.getlength(t[2][:i + 1]) - size * 0.02
+                        d.rectangle((x0, base + mid - th / 2, x1, base + mid + th / 2), fill=255)
             else:
                 ic = icon(t[1])
-                h = int(round(size * 0.78))
+                h0 = size * 0.78
+                h = int(round(h0 * ICON_SCALE.get(t[1], 1)))
                 wpx = max(1, int(round(ic.shape[1] * h / ic.shape[0])))
                 im = Image.fromarray(cv2.resize(ic, (wpx, h), interpolation=cv2.INTER_AREA))
-                mask.paste(Image.new("L", im.size, 255), (int(round(x)), int(round(base - h * 0.88))), im)
+                top = base - h0 * 0.88 - (h - h0) / 2  # a larger icon grows evenly up and down
+                mask.paste(Image.new("L", im.size, 255), (int(round(x)), int(round(top))), im)
+
+
+RIGHT_AT = {}  # layout: right(y) -> the right edge for a line starting at y
 
 
 def layout_text(card, layout, size):
     """Lay out traits, rules text and flavour at one size; returns (blocks, bottom)."""
     x0, x1, top, bottom = TEXT_BOX[layout]
+    R = RIGHT_AT.get(layout) or x1  # a right edge by line (something hangs into the box), else the box's
 
     def left_at(y):
         if layout == "hero" and y + size > HERO_ICON[1]:
@@ -247,11 +321,11 @@ def layout_text(card, layout, size):
         return x0
 
     blocks, y = [], top
-    lead = size * 1.14
+    lead = size * LEAD
     traits = (card.get("traits") or "").strip()
     if traits:
-        toks = token_space_fix(traits, tokens(typographic(traits), "bi"))
-        lines, _ = wrap(toks, size, left_at, x1, y, lead)
+        toks = token_space_fix(typographic(traits), tokens(typographic(traits), "bi"))
+        lines, _ = wrap(toks, size, left_at, R, y, lead)
         # centre every trait line
         centred = []
         for ly, items in lines:
@@ -265,17 +339,17 @@ def layout_text(card, layout, size):
         if pi:
             y += size * 0.35
         toks = token_space_fix(typographic(para), tokens(typographic(para), "r"))
-        lines, y = wrap(toks, size, left_at, x1, y, lead)
+        lines, y = wrap(toks, size, left_at, R, y, lead)
         blocks.append((lines, size))
     flavor = card.get("flavor") or ""
     if flavor.strip():
-        fsize = int(round(size * 0.82))
-        flead = fsize * 1.1
+        fsize = int(round(size * FLAVOR_SCALE))
+        flead = fsize * FLAVOR_LEAD
         y += size * 0.5
         cite, quote = split_source(flavor)
         for para in [p for p in quote.split("\n") if p.strip()]:
             toks = token_space_fix(typographic(para), tokens(typographic(para), "i"))
-            lines, y = wrap(toks, fsize, left_at, x1, y, flead)
+            lines, y = wrap(toks, fsize, left_at, R, y, flead)
             blocks.append((lines, fsize))
         if cite:
             c = "\u2014" + typographic(cite)
@@ -311,7 +385,14 @@ DIGIT_AT = json.loads((DIGITS / "digits.json").read_text())
 STAT_ROWS = ("willpower", "attack", "defense")
 # the scans' shadow around white cost digits is darker than the averaged one (user: allies, events)
 # kind: (gain on the averaged shadow, strength of the extra fading shadow, its spread in px)
-SHADE_GAIN = {"cost_ally": (1.9, 0.7, 11), "cost_event": (1.9, 0.7, 11), "cost_attachment": (1.5, 0.6, 11)}
+SHADE_REACH = 8  # px around a digit where its averaged shadow is kept
+SHADE_GAIN = {"cost_ally": (1.9, 0.7, 11), "cost_event": (1.6, 0.35, 11), "cost_attachment": (1.5, 0.6, 11)}
+SHADE_DROP = {"cost_event": (21, 1.3, 5), "hp": (8, 0.9, 3)}  # kind: (length in px, darkness, softness): cast down-right
+OUTLINE = {"hp": (4, 0.92, 10, 0.6)}  # kind: (outline px, its darkness, glow blur, glow darkness): the scans' black edge and shade
+
+
+def shift_img(img, dx, dy):
+    return cv2.warpAffine(img, np.float32([[1, 0, dx], [0, 1, dy]]), (img.shape[1], img.shape[0]))
 
 
 def master(kind, value, _cache={}):
@@ -321,6 +402,9 @@ def master(kind, value, _cache={}):
         m = read(DIGITS / f"{kind}_{value}.png").astype(np.float32)
         sh = DIGITS / f"{kind}_{value}_shade.png"
         shade = cv2.imread(str(sh), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255 if sh.exists() else None
+        if shade is not None:  # the digit's own shadow only: the averaging also catches the pattern behind it
+            near = cv2.dilate((m[..., 3] > 64).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SHADE_REACH + 1,) * 2))
+            shade = shade * cv2.GaussianBlur(near.astype(np.float32), (0, 0), SHADE_REACH / 3)
         _cache[key] = (m[..., :3], m[..., 3] / 255, shade)
     return _cache[key]
 
@@ -382,12 +466,27 @@ def numbers(img, card, layout, scan):
             print(f"  {slot} {vals[slot]!r}: taken from the scan")
             continue
         col, a, shade = master(kind, vals[slot])
+        if kind in OUTLINE:  # a thin black outline and a dark glow drawn from the digit's own shape
+            r, dark, sigma, glow = OUTLINE[kind]
+            af = a.astype(np.float32)
+            ring = cv2.GaussianBlur(cv2.dilate(af, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))), (0, 0), 1)
+            halo = cv2.GaussianBlur(af, (0, 0), sigma)
+            halo = halo / (halo.max() + 1e-6) * glow
+            own = shade if shade is not None else 0
+            shade = np.clip(np.maximum.reduce([np.broadcast_to(own, af.shape).astype(np.float32), ring * dark, halo]), 0, 0.95)
         if shade is not None and kind in SHADE_GAIN:
             # the scans' shadow, darker, and a soft glow of shadow fading away from the digit
             gain, glow, sigma = SHADE_GAIN[kind]
             fade = cv2.GaussianBlur(a.astype(np.float32), (0, 0), sigma)
             fade = fade / (fade.max() + 1e-6) * glow
             shade = np.clip(np.maximum(shade * gain, fade), 0, 0.95)
+        if shade is not None and kind in SHADE_DROP:
+            # a shadow cast down and to the right, fading as it goes
+            length, depth, soft = SHADE_DROP[kind]
+            drop = np.zeros_like(a, np.float32)
+            for k in range(1, length + 1):
+                drop = np.maximum(drop, (1 - k / (length + 1)) * shift_img(a.astype(np.float32), k, k * 1.2))
+            shade = np.clip(np.maximum(shade, depth * cv2.GaussianBlur(drop, (0, 0), soft)), 0, 0.95)
         place(img, col, a, shade, at)
     if layout in ("hero", "ally"):
         for stat in STAT_ROWS:
@@ -400,71 +499,394 @@ def numbers(img, card, layout, scan):
             place(img, col, a, None, at)
 
 
+# ---------- one resampling per layer (the art, the template, the digits; the text none) ----------
+
+def master_matrix(layout):
+    """The layout -> master transform (layout_align.json) as a 3x3 matrix; identity if none."""
+    to_master(None, layout)
+    t = to_master.__defaults__[0]["t"].get(layout)
+    if not t:
+        return np.eye(3)
+    M = t.get("M") or [[t.get("sx", t["s"]), 0, t["dx"]], [0, t.get("sy", t["s"]), t["dy"]]]
+    return np.vstack([np.array(M, float), [0, 0, 1]])
+
+
+LAYOUT_W = 1568  # the layouts' (templates', aligned scans') width
+
+
+def final_w(w=LAYOUT_W):
+    """The finished card's width: the layout's, narrowed by WIDTH_SCALE."""
+    return round(w * WIDTH_SCALE)
+
+
+def final_matrix(layout):
+    """Layout coordinates -> the finished card: the master transform, then the width correction
+    (as cv2.resize maps pixel centres), so everything is resampled at most once."""
+    r = final_w() / LAYOUT_W
+    S = np.array([[r, 0, 0.5 * r - 0.5], [0, 1, 0], [0, 0, 1]])
+    return S @ master_matrix(layout)
+
+
+def final_x(img_w, x):
+    """An x of the layout's coordinates on an image of width img_w: the finished card's (narrowed)
+    or the layout's own (other scripts' cards, narrowed on saving)."""
+    if img_w == final_w() and img_w != LAYOUT_W:
+        r = img_w / LAYOUT_W
+        return (x + 0.5) * r - 0.5
+    return x
+
+
+REFINE_X = ((60, 200, 1300, 1950), (1350, 1500, 1300, 1950))  # refine_align.py LEFT, RIGHT
+REFINE_Y = ((60, 250, 60, 300), (300, 1300, 1880, 2010))      # refine_align.py TOP, BOTTOM
+
+
+def _alignment(base, _cache={}):
+    """card file stem -> (original scan, 3x3 original -> aligned) from <base>/alignment.csv (align.py)."""
+    if base not in _cache:
+        import csv
+        import math
+        from cards import ENCOUNTER_LAYOUTS, LAYOUTS, cards, file_stem
+        src = {file_stem(e): Path(p) for p, e, *_ in cards(tuple(LAYOUTS) + tuple(ENCOUNTER_LAYOUTS))}
+        out = {}
+        f = base / "alignment.csv"
+        if f.exists():
+            # card, layout, sphere, matches, inliers, dx, dy, scale, rotation (a header row or not)
+            for r in csv.reader(open(f, encoding="utf-8")):
+                if len(r) < 9 or r[0] not in src:
+                    continue
+                s, th = float(r[7]), math.radians(float(r[8]))
+                A = np.array([[s * math.cos(th), -s * math.sin(th), float(r[5])],
+                              [s * math.sin(th), s * math.cos(th), float(r[6])], [0, 0, 1]])
+                out[r[0]] = (src[r[0]], A)  # the last row of a card counts (re-aligned)
+        # refine_align.py stretched some aligned scans once more, linearly per axis: the aligned
+        # scan at p is the unrefined one at R p, so original -> aligned is R^-1 A
+        f = base / "refine.csv"
+        if f.exists():
+            (l0, l1, *_), (r0, r1, *_) = REFINE_X
+            (_, _, t0, t1), (_, _, b0, b1) = REFINE_Y
+            xc0, xc1, yc0, yc1 = (l0 + l1) / 2, (r0 + r1) / 2, (t0 + t1) / 2, (b0 + b1) / 2
+            for r in csv.DictReader(open(f, encoding="utf-8")):
+                if r["card"] not in out or not (int(r["fixed_x"]) or int(r["fixed_y"])):
+                    continue
+                R = np.eye(3)
+                if int(r["fixed_x"]):
+                    lx, rx = float(r["left_dx"]), float(r["right_dx"])
+                    k = (rx - lx) / (xc1 - xc0)
+                    R[0] = [1 + k, 0, lx - k * xc0]
+                if int(r["fixed_y"]):
+                    ty, by = float(r["top_dy"]), float(r["bottom_dy"])
+                    k = (by - ty) / (yc1 - yc0)
+                    R[1] = [0, 1 + k, ty - k * yc0]
+                out[r["card"]] = (out[r["card"]][0], np.linalg.inv(R) @ out[r["card"]][1])
+        _cache[base] = out
+    return _cache[base]
+
+
+def art_in_master(scan_path, layout, aligned):
+    """The card's art on the master's frame position in ONE resampling of the original scan (its
+    alignment and the layout's master transform combined). Falls back to the aligned scan moved
+    onto the master (two resamplings) where the original or its alignment is not known, or where
+    the alignment no longer reproduces the aligned scan (refined, replaced by hand)."""
+    T = final_matrix(layout)
+    base = Path(scan_path).parents[2]
+    hit = _alignment(base).get(Path(scan_path).stem)
+    H, W = aligned.shape[:2]
+    Wf = final_w(W)
+    if hit and hit[0].exists():
+        orig = read(hit[0])[..., :3]
+        A = hit[1]
+        check = cv2.warpAffine(orig, A[:2].astype(np.float32), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if np.abs(check.astype(np.int16) - aligned.astype(np.int16)).mean() < 4:
+            return cv2.warpAffine(orig, (T @ A)[:2].astype(np.float32), (Wf, H), flags=cv2.INTER_LANCZOS4,
+                                  borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        print(f"  {Path(scan_path).stem}: alignment no longer matches the aligned scan, art from the aligned scan")
+    if np.allclose(T, np.eye(3)):
+        return aligned.astype(np.float32)
+    return cv2.warpAffine(aligned.astype(np.float32), T[:2].astype(np.float32), (Wf, H), flags=cv2.INTER_LANCZOS4,
+                          borderMode=cv2.BORDER_REPLICATE)
+
+
+def template_in_master(path, layout, _cache={}):
+    """The template (BGR, alpha 0..1) moved onto the master once (cached per file and its date)."""
+    key = (str(path), os.path.getmtime(path), layout)
+    if key not in _cache:
+        t = read(path).astype(np.float32)
+        F = final_matrix(layout)
+        t = cv2.warpAffine(t, F[:2].astype(np.float32), (final_w(t.shape[1]), t.shape[0]), flags=cv2.INTER_LANCZOS4,
+                           borderMode=cv2.BORDER_REPLICATE)
+        if len(_cache) > 8:
+            _cache.clear()
+        _cache[key] = (t[..., :3].clip(0, 255), (t[..., 3] / 255).clip(0, 1))
+    return _cache[key]
+
+
+def layer_in_master(draw, shape, layout):
+    """What draw(img) paints, as a layer moved onto the finished card once (capture_layer)."""
+    return capture_layer(draw, shape, final_matrix(layout), (final_w(shape[1]), shape[0]))
+
+
+# ---------- one resampling for the cards other scripts compose (contracts, side quests, ...) ----------
+
+def narrowing(shape, axis=1):
+    """The width correction of a card composed at shape (H, W, ...) as one matrix, and the size it
+    comes out at: along x (axis 1), or along y (axis 0) for a card composed on its side, whose y is
+    the finished card's x. (As cv2.resize maps pixel centres.)"""
+    H, W = shape[:2]
+    if axis == 1:
+        n = round(W * WIDTH_SCALE)
+        r = n / W
+        return np.array([[r, 0, 0.5 * r - 0.5], [0, 1, 0], [0, 0, 1]]), (n, H)
+    n = round(H * WIDTH_SCALE)
+    r = n / H
+    return np.array([[1, 0, 0], [0, r, 0.5 * r - 0.5], [0, 0, 1]]), (W, n)
+
+
+def mapped(F, x, y):
+    """A point through the 3x3 transform F."""
+    return F[0, 0] * x + F[0, 1] * y + F[0, 2], F[1, 0] * x + F[1, 1] * y + F[1, 2]
+
+
+def mapped_box(F, x0, x1, top, bottom):
+    """A text box (x0, x1, top, bottom) through F (no turn: its sides stay level)."""
+    xm, ym = (x0 + x1) / 2, (top + bottom) / 2
+    return mapped(F, x0, ym)[0], mapped(F, x1, ym)[0], mapped(F, xm, top)[1], mapped(F, xm, bottom)[1]
+
+
+def warp_once(img, F, size, flags=cv2.INTER_LANCZOS4):
+    """img (float32) through F into size (w, h)."""
+    return cv2.warpAffine(np.asarray(img, np.float32), F[:2].astype(np.float32), size, flags=flags,
+                          borderMode=cv2.BORDER_REPLICATE)
+
+
+def capture_layer(draw, shape, F, size):
+    """What draw(img) paints (over, or darkening) on an image of shape, as a layer through F once:
+    drawn on black and on white, which gives its colour (premultiplied) and alpha exactly."""
+    import contextlib
+    black, white = np.zeros(shape, np.float32), np.full(shape, 255, np.float32)
+    draw(black)
+    with contextlib.redirect_stdout(io.StringIO()):
+        draw(white)
+    a = (1 - (white - black).mean(2) / 255).clip(0, 1)
+    M = F[:2].astype(np.float32)
+    black = cv2.warpAffine(black, M, size, flags=cv2.INTER_CUBIC)
+    a = cv2.warpAffine(a, M, size, flags=cv2.INTER_CUBIC).clip(0, 1)
+    return black.clip(0, None), a
+
+
+def put_title(mask, title, base, cx, by, F):
+    """A typeset title (float 0..1) into the float mask on the finished card: its middle and baseline
+    at the point (cx, by) of the composing frame, taken through F; the letters keep their shape."""
+    fx, fy = mapped(F, cx, by)
+    h, w = title.shape
+    left, top = int(round(fx - w / 2)), int(round(fy - base))
+    H, W = mask.shape
+    sx0, sy0, sx1, sy1 = max(0, -left), max(0, -top), min(w, W - left), min(h, H - top)
+    if sx1 > sx0 and sy1 > sy0:
+        o = mask[top + sy0:top + sy1, left + sx0:left + sx1]
+        np.maximum(o, title[sy0:sy1, sx0:sx1], out=o)
+
+
+def recovered_alignment(orig, aligned, store, key, stamp):
+    """original -> aligned (3x3) of a scan another script aligned without keeping the matrix: the
+    aligned scan is a pure warp of the original, so feature matching and ECC find it again exactly.
+    Kept in store (json) under key, until the aligned file changes (stamp: its mtime)."""
+    data = json.loads(store.read_text()) if store.exists() else {}
+    if key in data and data[key]["stamp"] == stamp:
+        return np.array(data[key]["A"])
+    sift = cv2.SIFT_create(nfeatures=8000)
+    clahe = cv2.createCLAHE(2.0, (8, 8))
+
+    def grey(im):
+        return cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY)
+
+    def feat(g):
+        return sift.detectAndCompute(clahe.apply(cv2.resize(g, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)), None)
+
+    go, ga = grey(orig), grey(aligned)
+    k1, d1 = feat(go)
+    k2, d2 = feat(ga)
+    good = [a for a, b in cv2.BFMatcher(cv2.NORM_L2).knnMatch(d1, d2, k=2) if a.distance < .75 * b.distance]
+    src = np.float32([k1[m.queryIdx].pt for m in good]) * 2
+    dst = np.float32([k2[m.trainIdx].pt for m in good]) * 2
+    A, _ = cv2.estimateAffine2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3, maxIters=20000, confidence=.999)
+    A = np.vstack([A, [0, 0, 1]])
+    W = np.linalg.inv(A)[:2].astype(np.float32)  # ECC: the aligned scan's pixel -> the original's
+    try:
+        _, W = cv2.findTransformECC(ga.astype(np.float32), go.astype(np.float32), W, cv2.MOTION_AFFINE,
+                                    (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-7), None, 5)
+        A = np.linalg.inv(np.vstack([W, [0, 0, 1]]))
+    except cv2.error:
+        pass
+    data[key] = {"stamp": stamp, "A": A.tolist()}
+    store.write_text(json.dumps(data, indent=1))
+    return A
+
+
+def art_once(orig, aligned, A, F, size, name=""):
+    """The art through F in one resampling of the original scan (A: original -> aligned); the
+    aligned scan through F (two resamplings in all) where A no longer reproduces it."""
+    H, W = aligned.shape[:2]
+    check = cv2.warpAffine(orig, A[:2].astype(np.float32), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if np.abs(check.astype(np.int16) - aligned.astype(np.int16)).mean() < 4:
+        return warp_once(orig, F @ A, size)
+    print(f"  {name}: alignment not recovered, art from the aligned scan")
+    return warp_once(aligned, F, size)
+
+
+GAP = 10  # px above the text box frame where a printing gap (paper between art and frame) is closed
+
+
+def close_gap(art, a, layout):
+    """Some prints leave a sliver of paper between the art and the text box's frame: where the art
+    meets the frame there, pixels clearly lighter than the art just above them take that art,
+    smeared down like bleed. Darker art detail stays; cards without a gap do not change."""
+    (x0, x1, top, _), _ = final_text_box(layout)
+    H, W = a.shape
+    # (TEXT_BOX's top is the text's: the frame's top edge is above it) the last art row above the
+    # text in each column; the frame starts below it
+    y0, y1 = max(int(top) - 300, GAP + 6), min(int(top), H)
+    xs = np.arange(max(int(x0), 0), min(int(x1), W))
+    if y1 <= y0 or not len(xs):
+        return art
+    band = a[y0:y1, xs] < 0.5
+    has = band.any(0)
+    yb = y0 + (y1 - y0) - band[::-1].argmax(0)  # the frame's first row in each column
+    ys = yb - GAP
+    ok = has & (a[ys, xs] < 0.1)  # art (not template) right above the strip
+    if not ok.any():
+        return art
+    out = art.copy()
+    lum = lambda c: c @ np.float32([0.114, 0.587, 0.299])
+    ref = np.stack([art[ys - k, xs] for k in range(1, 5)]).mean(0)  # the art just above the strip
+    ref = cv2.GaussianBlur(ref[None], (0, 0), sigmaX=2, sigmaY=0.1)[0]  # (smooth along the edge)
+    for k in range(GAP):
+        y = ys + k
+        px = art[y, xs]
+        w = np.clip((lum(px) - lum(ref) - 12) / 25, 0, 1) * ok * (1 - a[y, xs])
+        out[y, xs] = px * (1 - w[:, None]) + ref * w[:, None]
+    return out
+
+
+def final_text_box(layout):
+    """TEXT_BOX[layout] and HERO_ICON on the finished card: the text is laid out there, in the
+    letters' own shapes (moving or narrowing set text would resample it)."""
+    F = final_matrix(layout)
+    fx = lambda x, y: F[0, 0] * x + F[0, 1] * y + F[0, 2]
+    fy = lambda x, y: F[1, 0] * x + F[1, 1] * y + F[1, 2]
+    x0, x1, top, bottom = TEXT_BOX[layout]
+    xm, ym = (x0 + x1) / 2, (top + bottom) / 2
+    return (fx(x0, ym), fx(x1, ym), fy(xm, top), fy(xm, bottom)), (fx(*HERO_ICON), fy(*HERO_ICON))
+
+
 # ---------- the card ----------
+
+def template_path(layout, sphere):
+    """The frame template (build_encounter.py points this at out/encounter/templates)."""
+    return OUT / "templates" / f"{layout}_{sphere}.png"
+
 
 def build(card, scan_path):
     layout, sphere = layout_of(card), sphere_of(card)
-    scan = read(scan_path)[..., :3]
-    tpl_rgba = read(OUT / "templates" / f"{layout}_{sphere}.png")
-    a = tpl_rgba[..., 3].astype(np.float32) / 255
-    # let the art reach a few pixels over the template's edge and fade out there
-    a = cv2.erode(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * ART_OVERLAP + 1,) * 2))
+    scan = read(scan_path)[..., :3]  # the aligned scan, in the layout's own coordinates
+    # everything is put together on the master's frame position (layout_align.py), each layer
+    # resampled once: the art from the original scan, the template, the digits; the text not at all
+    tpl, a = template_in_master(template_path(layout, sphere), layout)
+    if ART_OVERLAP:  # let the art reach a few pixels over the template's edge
+        a = cv2.erode(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * ART_OVERLAP + 1,) * 2))
     a = cv2.GaussianBlur(a, (0, 0), ART_FADE)[..., None]
-    img = (tpl_rgba[..., :3].astype(np.float32) * a + scan.astype(np.float32) * (1 - a))
+    img = tpl * a + close_gap(art_in_master(scan_path, layout, scan), a[..., 0], layout) * (1 - a)
 
-    # numbers
-    numbers(img, card, layout, scan)
+    # numbers (and the scan's own patches): drawn in the layout's coordinates as a layer
+    col, na = layer_in_master(lambda canvas: numbers(canvas, card, layout, scan), scan.shape, layout)
+    img = img * (1 - na[..., None]) + col
 
-    mask = Image.new("L", (img.shape[1], img.shape[0]), 0)  # all dark text goes here
+    mask = Image.new("L", (img.shape[1], img.shape[0]), 0)  # all dark text, on the finished card
+    F = final_matrix(layout)
 
-    # title
-    lm = TITLE_M["layouts"][layout]
-    cap = lm["cap_px"]
-    title, base = titletype.render(card["name"], cap, FONT_DIR)
-    if card["is_unique"]:
-        u = cv2.imread(str(FONT_DIR / "unique.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
-        um = TITLE_M["unique"]
-        s = cap / TITLE_M["cap"]
-        u = cv2.resize(u, (round(um["width"] * s), round(um["height"] * s)), interpolation=cv2.INTER_AREA)
-        gap = int(round(um["gap"] * s))
-        H = max(title.shape[0], base + int(um["top"] * s) + u.shape[0])
-        canvas = np.zeros((H, u.shape[1] + gap + title.shape[1]), np.float32)
-        uy = base + int(round(um["top"] * s))
-        canvas[uy:uy + u.shape[0], :u.shape[1]] = u
-        canvas[:title.shape[0], u.shape[1] + gap:] = title
-        title = canvas
-    if title.shape[1] > TITLE_MAX_W[layout]:  # long titles get narrower, not smaller
-        title = cv2.resize(title, (TITLE_MAX_W[layout], title.shape[0]), interpolation=cv2.INTER_AREA)
-    x0, y0, x1, y1 = TITLE_AREA[layout]
-    if layout == "event":
-        strip = np.zeros((x1 - x0, y1 - y0), np.float32)  # upright: height = column width
-    else:
-        strip = np.zeros((y1 - y0, x1 - x0), np.float32)
-    tx = int(round(lm["centre"] - title.shape[1] / 2))
-    ty = int(round(lm["baseline"] - base))
-    h, w = title.shape
-    sy0, sx0 = max(ty, 0), max(tx, 0)
-    strip[sy0:ty + h, sx0:tx + w] = np.maximum(strip[sy0:ty + h, sx0:tx + w], title[sy0 - ty:, sx0 - tx:][:strip.shape[0] - sy0, :strip.shape[1] - sx0])
-    if layout == "event":
-        strip = cv2.rotate(strip, cv2.ROTATE_90_COUNTERCLOCKWISE)
-    m = np.array(mask, np.float32) / 255
-    m[y0:y1, x0:x1] = np.maximum(m[y0:y1, x0:x1], strip)
-    mask = Image.fromarray((m * 255).astype(np.uint8))
+    # title (not where the title bar is the scan's own: SCAN_TITLE): its anchor (centre, baseline)
+    # taken onto the finished card, the letters set there in their own shape
+    if layout not in SCAN_TITLE:
+        lm = TITLE_M["layouts"][layout]
+        cap = lm["cap_px"]
+        title, base = titletype.render(card["name"], cap, FONT_DIR)
+        if card["is_unique"]:
+            u = cv2.imread(str(FONT_DIR / "unique.png"), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+            um = TITLE_M["unique"]
+            s = cap / TITLE_M["cap"]
+            u = cv2.resize(u, (round(um["width"] * s), round(um["height"] * s)), interpolation=cv2.INTER_AREA)
+            gap = int(round(um["gap"] * s))
+            H = max(title.shape[0], base + int(um["top"] * s) + u.shape[0])
+            canvas = np.zeros((H, u.shape[1] + gap + title.shape[1]), np.float32)
+            uy = base + int(round(um["top"] * s))
+            canvas[uy:uy + u.shape[0], :u.shape[1]] = u
+            canvas[:title.shape[0], u.shape[1] + gap:] = title
+            title = canvas
+        vertical = layout in VERTICAL_TITLE
+        x0, y0, x1, y1 = TITLE_AREA[layout]
+        # the widest the scans print, on the finished card (along y for a sideways title)
+        lim = int(round(TITLE_MAX_W[layout] * (np.hypot(F[0, 1], F[1, 1]) if vertical else np.hypot(F[0, 0], F[1, 0]))))
+        if title.shape[1] > lim:  # long titles get narrower, not smaller
+            title = cv2.resize(title, (lim, title.shape[0]), interpolation=cv2.INTER_AREA)
+        h, w = title.shape
+        if vertical:  # upright strip (height = column width) turned to read upward
+            sw = y1 - y0
+            ax, ay = x0 + lm["baseline"], y0 + sw - 1 - lm["centre"]
+            title = cv2.rotate(title, cv2.ROTATE_90_COUNTERCLOCKWISE)
+            fx_, fy_ = F[0] @ [ax, ay, 1], F[1] @ [ax, ay, 1]
+            left, top = int(round(fx_ - base)), int(round(fy_ - (w - 1 - w / 2)))
+        else:
+            ax, ay = x0 + lm["centre"], y0 + lm["baseline"]
+            fx_, fy_ = F[0] @ [ax, ay, 1], F[1] @ [ax, ay, 1]
+            left, top = int(round(fx_ - w / 2)), int(round(fy_ - base))
+        m = np.array(mask, np.float32) / 255
+        H_, W_ = m.shape
+        th, tw = title.shape
+        sx0, sy0 = max(0, -left), max(0, -top)
+        sx1, sy1 = min(tw, W_ - left), min(th, H_ - top)
+        if sx1 > sx0 and sy1 > sy0:
+            o = m[top + sy0:top + sy1, left + sx0:left + sx1]
+            np.maximum(o, title[sy0:sy1, sx0:sx1], out=o)
+        mask = Image.fromarray((m * 255).astype(np.uint8))
 
-    # text box: the largest size at which everything fits
-    bottom = TEXT_BOX[layout][3]
-    for size in range(SIZE_MAX, SIZE_MIN - 1, -1):
-        blocks, end = layout_text(card, layout, size)
-        if end <= bottom:
-            break
-    for lines, sz in blocks:
-        draw_tokens(mask, lines, sz)
+    # text box: the largest size at which everything fits, laid out on the finished card
+    global HERO_ICON
+    saved = TEXT_BOX[layout], HERO_ICON
+    TEXT_BOX[layout], HERO_ICON = final_text_box(layout)
+    try:
+        bottom = TEXT_BOX[layout][3]
+        for size in range(SIZE_MAX, SIZE_MIN - 1, -1):
+            blocks, end = layout_text(card, layout, size)
+            if end <= bottom:
+                break
+        for lines, sz in blocks:
+            draw_tokens(mask, lines, sz)
+    finally:
+        TEXT_BOX[layout], HERO_ICON = saved
 
     ink = np.array(mask, np.float32)[..., None] / 255
     img = img * (1 - ink) + np.array(INK[::-1], np.float32) * ink
     img = rebleed(img)
     footer(img, card)
     return img.clip(0, 255).astype(np.uint8), size
+
+
+def master_xy(layout, x, y):
+    """A point of the layout's own coordinates where it lands on the finished card (to_master)."""
+    F = final_matrix(layout)
+    return (F[0, 0] * x + F[0, 1] * y + F[0, 2], F[1, 0] * x + F[1, 1] * y + F[1, 2])
+
+
+def to_master(img, layout, _cache={}):
+    """The layouts' frames onto one another (layout_align.py): each layout's templates came from its
+    own reference scan, a few tenths of a percent apart in scale. Frame, art, text and digits move together."""
+    if "t" not in _cache:
+        p = OUT / "layout_align.json"
+        _cache["t"] = json.loads(p.read_text()) if p.exists() else {}
+    if img is None:
+        return img
+    src = np.asarray(img, np.float32)  # (to the finished card: master transform and width correction)
+    return cv2.warpAffine(src, final_matrix(layout)[:2].astype(np.float32), (final_w(src.shape[1]), src.shape[0]),
+                          flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
 def set_icon(pack, _cache={}):
@@ -474,6 +896,9 @@ def set_icon(pack, _cache={}):
     return _cache[pack]
 
 
+FOOTER_ICON_W = 1.25
+
+
 def footer(img, card):
     """Black band under the frame: illustrator left, copyright centred, set icon and number right."""
     img[FOOTER_TOP:] = 0
@@ -481,18 +906,23 @@ def footer(img, card):
     foot = Image.new("L", (W, img.shape[0]), 0)
     d = ImageDraw.Draw(foot)
     f = font("r", FOOTER_SIZE)
+    X = lambda x: final_x(W, x)  # the finished card is narrower: positions move, letters keep their shape
     x0, _, x1, _ = CARD_EDGE
     if card.get("illustrator"):
-        d.text((FOOTER_LEFT, FOOTER_BASELINE), "Illus. " + card["illustrator"], font=f, fill=255, anchor="ls")
-    d.text(((x0 + x1) / 2, FOOTER_BASELINE), copyright_line(card["pack_code"]), font=f, fill=255, anchor="ms")
-    d.text((FOOTER_RIGHT, FOOTER_BASELINE), str(card["position"]), font=f, fill=255, anchor="rs")
+        d.text((X(FOOTER_LEFT), FOOTER_BASELINE), "Illus. " + card["illustrator"], font=f, fill=255, anchor="ls")
+    d.text(((X(x0) + X(x1)) / 2, FOOTER_BASELINE), copyright_line(card["pack_code"]), font=f, fill=255, anchor="ms")
+    num = str(card["position"])
+    nx0 = X(FOOTER_NUMBER_X) if FOOTER_NUMBER_X is not None else X(FOOTER_RIGHT) - f.getlength(num)
+    d.text((nx0, FOOTER_BASELINE), num, font=f, fill=255, anchor="ls")
     fw = np.array(foot, np.float32)
     # the set icon left of the number, its bottom on the baseline
     a = set_icon(card["pack_code"])
-    h = int(round(FOOTER_SIZE * 1.1))  # the set icon (user: this size, 31 px at 28 px text)
-    a = cv2.resize(a, (round(a.shape[1] * h / a.shape[0]), h), interpolation=cv2.INTER_AREA)
-    ix1 = int(FOOTER_RIGHT - f.getlength(str(card["position"])) - FOOTER_SIZE * 0.3)
-    iy1 = FOOTER_BASELINE + 5  # the icon centred on the capitals
+    # the set icon (user: this size, 31 px at 28 px text), wide ones no wider than FOOTER_ICON_W x the text
+    k = min(FOOTER_SIZE * 1.1 / a.shape[0], FOOTER_SIZE * FOOTER_ICON_W / a.shape[1])
+    h = max(1, int(round(a.shape[0] * k)))
+    a = cv2.resize(a, (max(1, round(a.shape[1] * k)), h), interpolation=cv2.INTER_AREA)
+    ix1 = int(nx0 - FOOTER_SIZE * 0.3)
+    iy1 = FOOTER_BASELINE + 5 - (int(round(FOOTER_SIZE * 1.1)) - h) // 2  # the icon centred on the capitals
     fw[iy1 - a.shape[0]:iy1, ix1 - a.shape[1]:ix1] = np.maximum(fw[iy1 - a.shape[0]:iy1, ix1 - a.shape[1]:ix1], a * 255)
     fw = fw[..., None] / 255
     img[:] = img * (1 - fw) + FOOTER_WHITE * fw
@@ -517,8 +947,9 @@ def rebleed(img):
     """New bleed: the card's edge pixels smeared outwards, blurred along the edge (more the further
     out) so the smear becomes smooth colour, not streaks."""
     x0, y0, x1, y1 = CARD_EDGE
-    x0, y0, x1, y1 = x0 + 2, y0 + 2, x1 - 2, y1 - 2  # 2 px in: the scans' edge itself is often rough
     H, W = img.shape[:2]
+    x0, x1 = int(round(final_x(W, x0))), int(round(final_x(W, x1)))
+    x0, y0, x1, y1 = x0 + 2, y0 + 2, x1 - 2, y1 - 2  # 2 px in: the scans' edge itself is often rough
     card = img[y0:y1, x0:x1]
     out = cv2.copyMakeBorder(card, y0, H - y1, x0, W - x1, cv2.BORDER_REPLICATE).astype(np.float32)
     # only the bleed strips change: each row of the top and bottom strips is blurred along x on its
@@ -605,6 +1036,65 @@ for m in MANIFEST:  # a card scanned more than once (Erebor Battle Master errata
     if key not in ORIGINAL or "(errata" not in Path(m["path"]).name:
         ORIGINAL[key] = Path(m["path"]).relative_to(ROOT).with_suffix("")
 
+BLEED_X, BLEED_Y = 70, 90  # left out of the deviation score (bleed, plus a little for the cut)
+DEVIATION = []   # (layout, sphere, file, mean, local): how far each built card is from its scan
+_dev_alpha = {}
+
+
+def deviation(img, scan_path, layout, sphere, name, number_box=None):
+    """How much the rebuilt frame differs from the card's own scan, outside the text areas.
+    mean: average difference over the template area (a wrong tint, a ghost, a shifted frame);
+    local: the worst 41x41 patch (one bad spot: a misplaced icon, a mark gone wrong, misalignment).
+    Both on lightly blurred images, so print grain and scan noise count for little."""
+    key = (str(template_path(layout, sphere)))
+    if key not in _dev_alpha:
+        t = read(template_path(layout, sphere))
+        m = (t[..., 3] > 200).astype(np.uint8)
+        m = cv2.erode(m, np.ones((9, 9), np.uint8))
+        boxes = []
+        if layout in TITLE_AREA:
+            boxes.append(TITLE_AREA[layout])
+        if layout in TEXT_BOX:
+            x0, x1, y0, y1 = TEXT_BOX[layout]
+            boxes.append([x0, y0, x1, y1])
+        if layout.startswith("objective"):
+            boxes.append([300, 310, 1262, 358])  # the scenario's name
+        for x0, y0, x1, y1 in boxes:
+            m[max(y0 - 10, 0):y1 + 10, max(x0 - 10, 0):x1 + 10] = 0
+        m[FOOTER_TOP - 6:] = 0
+        # the bleed: the card itself is about 1460 x 1990 in the middle of 1568 x 2140
+        m[:BLEED_Y], m[:, :BLEED_X], m[:, -BLEED_X:] = 0, 0, 0
+        _dev_alpha[key] = to_master(m.astype(np.float32), layout) > 0.5
+    m = _dev_alpha[key]
+    scan = to_master(read(scan_path)[..., :3].astype(np.float32), layout)  # where the card's frame now is
+    a = cv2.GaussianBlur(np.asarray(img, np.float32)[..., :3], (0, 0), 2)
+    b = cv2.GaussianBlur(scan, (0, 0), 2)
+    d = np.abs(a - b).mean(2)
+    if not m.any():
+        return
+    mean = float(d[m].mean())
+    w = m.astype(np.float32)
+    num = cv2.boxFilter(d * w, -1, (41, 41), normalize=False)
+    den = cv2.boxFilter(w, -1, (41, 41), normalize=False)
+    local = float((num / np.maximum(den, 1))[den > 41 * 41 * 0.5].max(initial=0))
+    number = ""
+    if number_box is not None:  # encounter cards: the set number "n/total" alone
+        x0, y0, x1, y1 = number_box
+        number = round(float(d[y0:y1, x0:x1].mean()), 1)
+    DEVIATION.append((layout, sphere, name, round(mean, 1), round(local, 1), number))
+
+
+def write_deviation(path):
+    """out/deviation_*.csv, the worst first (by the worst patch, then the average)."""
+    import csv
+    rows = sorted(DEVIATION, key=lambda r: (-r[4], -r[3]))
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["layout", "sphere", "card", "mean", "worst_patch", "set_number"])
+        w.writerows(rows)
+    print(f"deviation scores: {path} ({len(rows)} cards)")
+
+
 def main():  # contracts.py imports this module for its functions
     built, skipped = [], []
     SCANS = sorted((OUT / "aligned").glob("*/*.png"))
@@ -615,10 +1105,11 @@ def main():  # contracts.py imports this module for its functions
         card = prepared(code_of(f), FIXES.get(code_of(f), []))
         if ONLY and not card["code"].startswith(ONLY):
             continue
-        if not (OUT / "templates" / f"{layout_of(card)}_{sphere_of(card)}.png").exists():
+        if not template_path(layout_of(card), sphere_of(card)).exists():
             skipped.append(f.stem)  # no template for this sphere yet (fellowship, baggins)
             continue
         img, size = build(card, f)
+        deviation(img, f, layout_of(card), sphere_of(card), f.stem)
         rel = ORIGINAL[(card["code"], "(errata)" in f.name)]
         if TYPE_PREFIX:  # review runs: the type in front, so the files sort by type for comparing
             rel = rel.with_name(f"{layout_of(card)} - {rel.name}")
@@ -630,6 +1121,7 @@ def main():  # contracts.py imports this module for its functions
         print(f"{f.stem:40} text {size}px", flush=True)
     if skipped:
         print("no template, skipped:", ", ".join(skipped))
+    write_deviation(OUT / "deviation_player.csv")
 
     if not ONLY:
         tw, cols = 196, 10

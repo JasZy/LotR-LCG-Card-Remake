@@ -47,6 +47,27 @@ TEXT_SEED = {  # spheres without a template: one inline icon on a scan, its cent
 }
 
 
+POINT_SYMMETRIC = {"spirit"}  # the star's lower spike falls outside the cut-outs: rebuilt from the upper
+
+
+def point_symmetric(a):
+    """The icon and its 180-degree turn about its centre (the mean of its small round dots),
+    together: what a cut-out lost on one side comes back from the other."""
+    n, _, st, cen = cv2.connectedComponentsWithStats((a > 0.4).astype(np.uint8))
+    dots = [cen[i] for i in range(1, n) if 15 <= st[i, cv2.CC_STAT_AREA] <= 400
+            and 0.6 < st[i, cv2.CC_STAT_WIDTH] / st[i, cv2.CC_STAT_HEIGHT] < 1.6]
+    if len(dots) < 4:
+        return a
+    cx, cy = np.mean(dots, axis=0)
+    r = int(np.ceil(max(cx, cy, a.shape[1] - cx, a.shape[0] - cy))) + 2
+    canvas = np.zeros((2 * r, 2 * r), np.float32)
+    ox, oy = int(round(r - cx)), int(round(r - cy))
+    canvas[oy:oy + a.shape[0], ox:ox + a.shape[1]] = a
+    both = np.maximum(canvas, canvas[::-1, ::-1])
+    ys, xs = np.nonzero(both > 0.05)
+    return both[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
 def read(p):
     return cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_COLOR)
 
@@ -237,5 +258,7 @@ for name, scans in sorted(scans_by_icon.items()):
         icon = new
     if icon is seed:
         print(f"{name:10} averaging gave no good icon ({total} found), kept the seed")
+    if name in POINT_SYMMETRIC:
+        icon = point_symmetric(icon)
     cv2.imwrite(str(ICONS / f"{name}.png"), (icon * 255).astype(np.uint8))
     print(f"{name:10} from {used}/{total} found on {len(scans)} cards, {icon.shape[1]}x{icon.shape[0]}")

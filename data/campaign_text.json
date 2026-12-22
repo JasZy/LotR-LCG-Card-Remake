@@ -1,0 +1,422 @@
+{
+ "RevCore-129": {
+  "name": "Passage Through Mirkwood",
+  "subtitle": "Mirkwood Paths - Part 1",
+  "type": "campaign",
+  "encounter_set": "Passage Through Mirkwood (Campaign)",
+  "illustrator": "Ben Zweifel",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Setup:</b> Put Mendor into play.\nIf Mendor leaves play, the players lose the game.",
+   "flavor": "King Thranduil has assigned a guide, Mendor, to assist you in your passage through Mirkwood Forest."
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Each player earns 1 copy of the Mendor's Support boon crd. Add the earned cards to the Campaign Pool.\nIf Stage 3B was Beorn's Path, add the Ungoliant's Swarm burden card to the Campaign Pool.\nIf Stage 3B was Don't Leave the Path, add the Lingering Venom burden card to the Campaign Pool.",
+   "flavor": "\"The forest is dangerous, but that was beyond what one might expect to find.\" Mendor seems shaken. \"I fear something is not right in the land. I shall continue to travel with you.\""
+  }
+ },
+ "RevCore-130": {
+  "name": "Journey Along the Anduin",
+  "subtitle": "Mirkwood Paths - Part 2",
+  "type": "campaign",
+  "encounter_set": "Journey Along the Anduin (Campaign)",
+  "illustrator": "Ben Zweifel",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Setup:</b> Put Mendor into play. Set each copy of Valor and Scarred aside, out of play.\n<b>Response:</b> After a Hill Troll is defeated, each player attaches 1 set-side copy of Valor to a hero they control, if able.\n<b>Forced:</b> After a character is destroyed by a Hill Troll, each player attaches 1 set-aside copy of Scarred to a hero they control. (Limit once per game.)\nIf Mendor leaves play, the players lose the game",
+   "flavor": ""
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Add each copy of Valor and Scarred in play to the Campaign Pool. Record the names of the heroes with Valor and/or Scarred attached in the notes section of the Campaign Log and attach them to those heroes when setting up each subsequent scenario in this campaign.\nThe hero with the most damage will be taken prisoner at the beginning of Escape from Dol Guldur (in case of a tie, randomly select among the heroes with the most damage.) Record the name of the \"prisoner\" in the notes section of the Campaign Log.",
+   "flavor": "\"Our pursuers were too persistent and their ambush too well planned to be mere coincidence,\" says Mendor after finally reaching the shores of Lórien. \"I fear a greater evil directs them from the shadows.\""
+  }
+ },
+ "RevCore-131": {
+  "name": "Escape from Dol Guldur",
+  "subtitle": "Mirkwood Paths - Part 3",
+  "type": "campaign",
+  "encounter_set": "Escape from Dol Guldur (Campaign)",
+  "illustrator": "Ben Zweifel",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Setup:</b> Put Mendor into play. Attached Appointed by Fate to a hero of the first player's choice.\n<b>Forced:</b> When a hero would be randomly selected to be a \"prisoner\", the \"prisoner\" from the Campaign Log is selected instead. Each card attached to that hero is turned facedown until that hero is \"rescued.\" Mendor is captured as well. Place Mendor facedown next to the prisoner (this does not cause him to leave play). Flip this card over.",
+   "flavor": "Your guide, Mendor, has also been taken by the enemy!"
+  },
+  "B": {
+   "text": "<b>Response:</b> After the first objective is claimed, flip Mendor face-up and place 1 damage token on him.\n<b>Resolution:</b> Determine one of the following:\n1) If Mendor is still in play, add Mendor to the Campaign Pool.\nIf you do, put Mendor into play at the start of each scenario during your next campaign. Each player may include 1 copy of Mendor's Support in their deck during that campaign.\n2) If Mendor is not in play, do not adjust the Campaign Pool for your next campaign.",
+   "flavor": "\"It has been an honor to share such a perilous adventure with you, friends,\" says Mendor. \"If you ever need my aid again, I would be glad to journey with you once more.\"\nSadly, you bear Mendor's body back to Galadriel to prepare for his passing into the West."
+  }
+ },
+ "TBR-030": {
+  "name": "A Shadow of the Past",
+  "subtitle": "The Lord of the Rings Part 1",
+  "type": "campaign",
+  "encounter_set": "A Shadow of the Past",
+  "illustrator": "Cristi Balanescu",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Setup:</b> Attach Mr. Underhill to the Ring-bearer. Add Gandalf's Delay to the staging area. Shuffle Gildor Inglorion and The Ring Draws Them into the encounter deck.",
+   "flavor": "\"The Shire, he may be seeking for it now, if has has not already found out where it lies. Indeed, Frodo, I fear that he may even think that the long-unnoticed name of Baggins has become important.\"\n-Gandalf, The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Choose Gandalf's Delay or The Ring Draws Them and add it to the Campaign Pool. Then, choose Gildor Inglorion or Mr. Underhill and add it to the Campaign Pool. The chosen cards have been earned by the players.",
+   "flavor": "The ferry-boat moved slowly across the water. The Buckland shore drew nearer. Sam was the only member of the party who had not been over the river before. He had a stange feeling as the slow gurgling stream slipped by: his old life lay behind in the mists, dark adventure lay in front. He scratched his head, and for a moment had a passing wish that Mr. Frodo could have gone on living quietly at Bag End.\n-The Fellowship of the Ring"
+  }
+ },
+ "TBR-044": {
+  "name": "A Knife in the Dark",
+  "subtitle": "The Lord of the Rings Part 2",
+  "type": "campaign",
+  "encounter_set": "A Knife in the Dark",
+  "illustrator": "Darek Zabrocki",
+  "A": {
+   "text": "You are playing Campaign Mode.",
+   "flavor": "\"Black horsemen have passed through Bree. On Monday one came down the Greenway, they say; and another appeared later, coming up the Greenway from the south.\n-Aragorn, The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Starting with the first player, each player may choose one of the following boon cards and attach it to a hero he controls: Tireless Ranger, Skilled Healer, Valiant Warrior, Noble Hero. The chosen cards have been earned by the players.",
+   "flavor": "At that moment Frodo threw himself forward on the ground, and he heard himself crying aloud: O Elbereth! Gilthoniel! At the same time he struck at the feet of his enemy. A shrill cry rang out in the night; and he felt a pain like a dart of poisoned ice pierce his left shoulder. Even as he swooned he caught, as through a swirling mist, a glimpse of Strider leaping out of the darkness with a flaming brand of wood in either hand. With a last effort Frodo, dropping his sword, slipped the Ring from his finger and closed his right hand tight about it.\n-The Fellowship of the Ring"
+  }
+ },
+ "TBR-056": {
+  "name": "Flight to the Ford",
+  "subtitle": "The Lord of the Rings Part 3",
+  "type": "campaign",
+  "encounter_set": "Flight to the Ford",
+  "illustrator": "Magali Villeneuve",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Response:</b> After an ememy is declared as an attacker, shuffle the top card of the burden deck into the encounter deck to cancel that attack. (Any player may trigger this ability.)",
+   "flavor": "\"They have drawn off for the time being. But not far, I fear. They will come again another night, if we cannot escape. They are only waiting, because they think that their purpose is almost accomplished, and that the Ring cannot fly much further.\"\n-Aragorn, The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Add each burder card in play, in the encounter deck, and in the discard pile to the Campaign Pool. The added cards have been earned by the players.",
+   "flavor": "The black horses were filled with madness, and leaping forward in terror they bore their riders into the rushing flood. Their piercing cries were drowned in the roaring of the river as it carried them away. Then Frodo felt himself falling, and the roaring and confusion seemed to rise and engulf him together with his enemies. He heard and saw no more.\n-The Fellowship of the Ring"
+  }
+ },
+ "RD-019": {
+  "name": "The Ring Goes South",
+  "subtitle": "The Lord of the Rings Part 4",
+  "type": "campaign",
+  "encounter_set": "The Ring Goes South",
+  "illustrator": "Ignacio Bazan Lazcano",
+  "A": {
+   "text": "You are playing in Campaign Mode.\n<b>Setup:</b> Each player may change hero cards he controls without incurring the +1 threat penalty. The players have earned the boon cards: Sting, Mithril Shirt, Glamdring, and Andúril. Each player chooses one and adds it to his hand. If any of those boon cards remain unchosen, shuffle them into the first player's deck.",
+   "flavor": "\"I think that this task is appointed for you, Frodo; and that if you do not find a way, no one will.\" -Elrond, The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> If Lust for the Ring is attached to a hero, the players have earned that burden.",
+   "flavor": "They were just in time. Sam and Frodo were only a few steps up, and Gandalf had just begun to climb, when the groping tentacles writhed across the narrow shore and fingered the cliff-wall and the doors. One came wriggling over the threshold, glistening in the starlight. Gandalf turned and paused. If he was considering what word would close the gate again from within, there was no need. Many coiling arms seized the doors on either side, and with horrible strength, swung them round. With a shattering echo they slammed, and all light was lost. -The Fellowship of the Ring"
+  }
+ },
+ "RD-039": {
+  "name": "Journey in the Dark",
+  "subtitle": "The Lord of the Rings Part 5",
+  "type": "campaign",
+  "encounter_set": "Journey in the Dark",
+  "illustrator": "Juan Carlos Barquet",
+  "A": {
+   "text": "You are playing in Campaign Mode.\n<b>Setup:</b> Shuffle the burder treachery cards Pursued by the Enemy and Shadow of Fear, into the encounter deck. Add the burden objective cards Grievous Wound and Overcome by Grief to the staging area.",
+   "flavor": "\"Well, well!\" said the wizard. \"The passage is blocked behind us now and there is only one way out - on the other side of the mountains.\"\n-The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> The first player must choose one of the burden treachery cards (Pursued by the Enemy or Shadow of Fear), and one of the burden objective cards (Grievous Wound or Overcome by Grief) and add to the Campaign Pool. If The Balrog is still in play, the first player must choose all 4 burden cards instead. The chosen burdens have been earned by the players.",
+   "flavor": "They ran on. The light grew before them; great shafts pierced the roof. They ran swifter. They passed into a hall, bright with daylight from its high windows in the east. They fled across it. Through its huge broken doors they passed, and suddenly before them the Great Gates opened, an arch of blazing light. -The Fellowship of the Ring"
+  }
+ },
+ "RD-060": {
+  "name": "Breaking of the Fellowship",
+  "subtitle": "The Lord of the Rings Part 6",
+  "type": "campaign",
+  "encounter_set": "Breaking of the Fellowship",
+  "illustrator": "Katy Grierson",
+  "A": {
+   "text": "You are playing in Campaign Mode.\n<b>Setup:</b> Starting with the first player, each player chooses 1 of the following boon cards: Phial of Galadriel, Three Golden Hairs, Lórien Rope, or Leaf-wrapped Lembas, and attaches it to a hero he controls. The chosen boon cards have been earned by the players. Shuffle Followed by Night and Ill Fate into the encounter deck.",
+   "flavor": "\"But this I will say to you: your Quest stands upon the edge of a knife. Stray but a little and it will fail, to the ruin of all.\"\n-Galadriel, The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> If Fallen into Evil is attached to a hero, add that hero to the list of Fallen Heroes in the Campaign Log.\r\nThe first player chooses either Followed by Night or Ill Fate to be added to the campaign pool. The chosen burden card has been earned by the players.\r\nEach player chooses 1 hero he controls (other than the Ring-bearer or Aragorn) to be taken captive. Record the name of each \"captive\" in the Notes section of the Campaign Log.",
+   "flavor": "I would have guided Frodo to Mordor and gone with him to the end; but if I seek him now in the wilderness, I must abandon the captives to torment and death. My heart speaks clearly at last: the fate of the Bearer is in my hands no longer. The Company has played its part. Yet we that remain cannot forsake our companions while we have strength left. Come! We will go now. Leave all that can be spared behind! We will press on by day and dark! -Aragorn, The Two Towers"
+  }
+ },
+ "ToS-071": {
+  "name": "The Uruk-hai",
+  "subtitle": "The Lord of the Rings Part 7",
+  "type": "campaign",
+  "encounter_set": "The Uruk-hai",
+  "illustrator": "Nicholas Gregory",
+  "A": {
+   "text": "You are playing campaign mode.\n<b>Setup:</b> Remove Gildor Inglorion and Mr. Underhill from the Campaign Pool. Remove each burden with the following burden set icons from the encounter deck:\nA ~Shadow of the Past, Flight to the Ford, The ~Ring Goes South",
+   "flavor": "They followed their enemies now by the clear light of day. It seemed that the Orcs had pressed on with all possible speed. -The Two Towers"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> If the pursuit value is 25 or lower, the players must choose: either each player earns one of the Skill boons (Intimidation, Hands of a Healer, Forewarned, or Leader of Men) and attached it to a hero he controls, or one player earns the boon Beyond All Hope and chooses a hero from the list of fallen heroes. That player takes control of the chosen hero (removing it from the list of fallen heroes) and attaches Beyond All Hope to it. If a player controls more than 3 non-[fellowship] heroes, he must remove heroes from the Campaign Log until he controls only 3 heroes. Changing heroes as a result of earning Beyond All Hope does not incur a +1 threat penalty. Add the earned cards to the Campaign Pool.",
+   "flavor": "Then when they had laid their fallen comrades in a mound and had sung their praises, the Riders made a great fire and scattered the ashes of their enemies. So ended the raid, and no news of it came ever back either to Mordor or Isengard; but the smoke of the burning rose hight ot heaven and was seen by many watchful eyes. -The Two Towers"
+  }
+ },
+ "ToS-077": {
+  "name": "Helm's Deep",
+  "subtitle": "The Lord of the Rings Part 8",
+  "type": "campaign",
+  "encounter_set": "Helm's Deep",
+  "illustrator": "Katy Grierson",
+  "A": {
+   "text": "You are playing campaign mode.\n<b>Setup:</b> Each player may change hero cards without incurring the +1 threat penalty. Remove each burden with the following burden set icons from the encounter deck:\nA Shadow of the Past, Flight to the Ford, The Ring Goes South",
+   "flavor": "\"The shield-wall was broken. Erkenbrand of Westfold has drawn off those men he could gather towards his fastness in Helm's Deep.\"\n-Ceorl, The Two Towers"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Each player with a copy of Poisoned Counsels in his hand, deck or discard pile has earned that burden. Add the earned cards to the campaign pool.",
+   "flavor": "Down through the breach of the Dike charged the king's company. Down from the hills leaped Erkenbrand, lord of Westfold. Down leaped Shadowfax, like a deer that runs surefooted in the mountains. The White Rider was upon them, and the terror of his coming filled the enemy with madness. The wild men fell on their faces before him. The Orcs reeled and screamed and cast aside both sword and spear. Like a black smoke driven by a mounting wind they fled. -The Two Towers"
+  }
+ },
+ "ToS-081": {
+  "name": "The Road to Isengard",
+  "subtitle": "The Lord of the Rings Part 9",
+  "type": "campaign",
+  "encounter_set": "The Road to Isengard",
+  "illustrator": "Adam Lane",
+  "A": {
+   "text": "You are playing campaign mode.\n<b>Setup:</b> Shuffle Saruman's Voice into the encounter deck. Remove each burden with these burden set icons from the encounter deck:\nA Shadow of the Past, Flight to the Ford, The Ring Goes South",
+   "flavor": "\"Only lately did I guess that Saruman was to blame, and that long ago he had been spying out all the ways, and discovering my secrets. He and his folk are making havoc now.\"\n-Treebeard, The Two Towers"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> If any player has 3 or fewer cards in his hand, the players have earned the Saruman's Voice burden card. If any player has 3 or more cards in his hand, the first player has earned the Palantír of Orthanc boon card. Add the earned cards to the Campaign Pool.",
+   "flavor": "\"You have become a fool, Saruman, and yet pitiable. You might still have turned away from folly and evil, and have been of service. But you choose to stay and gnaw the ends of your old plots. Stay then! But I warn you, you will not easily come out again. Not unless the dark hands of the East stretch out to take you.\"\n-Gandalf, The Two Towers"
+  }
+ },
+ "TLoS-067": {
+  "name": "The Passage of the Marshes",
+  "subtitle": "The Lord of the Rings - Part 10",
+  "type": "campaign",
+  "encounter_set": "The Passage of the Marshes",
+  "illustrator": "Cristina Vela",
+  "A": {
+   "text": "You are playing campaign mode.\n<b>Setup:</b> Each player may change hero cards he controls without incurring the +1 threat penalty. Each player shuffles 1 copy of The Searching Eye into his deck. Remove each burden with the following burden set icons from the encounter deck and each player's deck: Helm's Deep, The Road to Isengard",
+   "flavor": "\"It's that Gollum! Snakes and adders! And to think that I thought that we’d puzzle him with our bit of a climb! Look at him! Like a nasty crawling spider on a wall.\" —Sam Gamgee, The Two Towers"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Each player must choose: either take a permanent +2 starting threat penalty, or earn 1 copy of The Searching Eye. Record each player's choice in the campaign log.-The Two Towers",
+   "flavor": "The marshes were at an end, dying away into dead peats and wide flats of dry cracked mud. The land ahead rose in long shallow slopes, barren and pitiless, towards the desert that lay at Sauron's gate.\n-The Two Towers"
+  }
+ },
+ "TLoS-069": {
+  "name": "Journey to the Cross-roads",
+  "subtitle": "The Lord of the Rings - Part 11",
+  "type": "campaign",
+  "encounter_set": "Journey to the Cross-roads",
+  "illustrator": "Julepe",
+  "A": {
+   "text": "You are playing campaign mode.\n<b>Setup:</b> Each player must choose: either add 1 resource to each of his heroes’ pools, or shuffle 1 copy of Brace of Coneys into his deck. Remove each burden with the following burden set icons from the encounter deck and each player's deck: Helm's Deep, The Road to Isengard",
+   "flavor": "So they passed into the northern marches of that land that Men once called Ithilien, a fair country of climbing woods and swift-falling streams. —The Two Towers"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Each player who chose to shuffle a copy of Brace of Coneys into his deck during setup has earned that boon. Add each earned copy to the campaign pool. Record the name and quantity of each enemy underneath The Black Gate in the notes section of the campaign log.",
+   "flavor": "\"Here is the last parting of our ways,\" said Faramir.\n\"If you take my counsel, you will not turn eastward yet. Go straight on, for thus you will have the cover of the woodland for many miles.\" -The Two Towers"
+  }
+ },
+ "TLoS-073": {
+  "name": "Shelob's Lair",
+  "subtitle": "The Lord of the Rings - Part 12",
+  "type": "campaign",
+  "encounter_set": "Shelob's Lair",
+  "illustrator": "Chris Rahn",
+  "A": {
+   "text": "You are playing campaign mode.\n<b>Setup:</b> Attach A Heavy Burden to the Ring-bearer. Remove each burden with the following burden set icons from the encounter deck and each player’s deck: Helm’s Deep, The Road to Isengard",
+   "flavor": "\"There is another way. O yes indeed there is. Another way, darker, more difficult to find, more secret. But Sméagolnknows it. Let Sméagol show you!\" —The Two Towers"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Add a Heavy Burden to the campaign pool. The players have earned that burden.",
+   "flavor": "\"Master, dear master,\" he said, but Frodo did not speak. Ass hehad run forward, eager, rejoicing to be free, Shelob with hideous speed had come behind and with one swift stroke had stung him in the neck. He lay now pale, and heard no voice, and did not move.\n-The Two Towers"
+  }
+ },
+ "TFotW-066": {
+  "name": "The Passing of the Grey Company",
+  "subtitle": "The Lord of the Rings - Part 13",
+  "type": "campaign",
+  "encounter_set": "The Passing of the Grey Company",
+  "illustrator": "Yoann Boissonnet",
+  "A": {
+   "text": "<b>Setup:</b> Each player may trade heroes without incurring a threat penalty. The first player may raise each player’s threat by 1 to search his deck for Anduril and add it to his hand. Remove each burden with these burden set icons from the encounter deck: A Shadow of the Past, Flight to the Ford, The Ring Goes South, The Passage of the Marshes, Shelob’s Lair",
+   "flavor": "\"...there is only one way through the mountains that will bring me to the coastlands before all is lost. That is the Paths of the Dead.\" -Aragorn, The Return of the King"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Add each copy of Overcome by Fear attached to a player's threat dial to the campaign pool and record the name of each player it was attached to. If Army of the Dead is in the victory display, add the Army of the Dead boon to the campaign pool. The players have earned each card added to the campaign pool",
+   "flavor": "Then Aragorn said: \"The hour is come at last. Now I go to Pelargir upon Anduin, and ye shall come after me. And when all this land is clean of the servants of Sauron, I will hold the oath fulfilled, and ye shall have peace and depart for ever. For I am Elessar, Isildur's heir of Gondor.\" -The Return of the King"
+  }
+ },
+ "TFotW-070": {
+  "name": "The Siege of Gondor",
+  "subtitle": "The Lord of the Rings - Part 14",
+  "type": "campaign",
+  "encounter_set": "The Siege of Gondor",
+  "illustrator": "Javier Charro Martinez",
+  "A": {
+   "text": "<b>Setup:</b> The first player may raise each player's threat by 1 to search his deck for Andúril and add it to his hand. Remove each burden with the following burden set icons from the encounter deck:",
+   "flavor": "\"There is a great fleet drawing near to the mouths of Anduin, manned by the Corsairs of Umbar in the South. They have long ceased to fear the might of Gondor, and they have allied with the Enemy, and now make a heavy stroke in his cause.\"\r\n-Beregond, The Return of the King"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Count the number of resources on The Corsair Fleet and record that number in the notes section of the quest log. Remove Army of the Dead from the Campaign pool.",
+   "flavor": "\"But mighty indeed was Aragorn that day. Lo! all the black fleet was in his hands; and he chose the greatest ship to be his own, and he went up into it.\"\n-Gimli, The Return of the King"
+  }
+ },
+ "TFotW-078": {
+  "name": "The Battle of the Pelennor Fields",
+  "subtitle": "The Lord of the Rings - Part 15",
+  "type": "campaign",
+  "encounter_set": "The Battle of the Pelennor Fields",
+  "illustrator": "Álvaro Calvo Escudero",
+  "A": {
+   "text": "<b>Setup:</b> Set each Harad enemy recorded in the campaign log aside, out of play. The first player attaches Andúril and Banner of Elendil to Aragorn and set him aside, out of play. Add The Corsair Fleet to the staging area (Gondor side faceup) and place X resources on it, where X is the number recorded in the campaign log. Remove each burden with the following burden set icons from the encounter deck, then flip this card over.",
+   "flavor": ""
+  },
+  "B": {
+   "text": "<b>Forced:</b> When the players advance to stage 5B, add each set aside Harad enemy to the staging area.\r\n<b>Resolution:</b> Add 1 copy, per player, of Wraith on Wings to the campaign pool. The players have earned those burdens. If Esquire of Gondor, or Esquire of Rohan, is attached to a hero, that hero's controller has earned that boon.",
+   "flavor": "Thus came Aragorn son of Arathorn, Elessar, Isildur's heir, out of the Paths of the Dead, borne upon a wind from the Sea to the kingdom of Gondor.\n-The Return of the King"
+  }
+ },
+ "TMoF-069": {
+  "name": "The Tower of Cirith Ungol",
+  "subtitle": "The Lord of the Rings - Part 16",
+  "type": "campaign",
+  "encounter_set": "The Tower of Cirith Ungol",
+  "illustrator": "Sebastian Giacobino",
+  "A": {
+   "text": "<b>Setup:</b> Each player may change heroes he controls without incurring the +1 threat penalty. Attach A Heavy Burden to the hero with Last of the Company attached. Each player chooses an Item boon (excluding Andúril) from the campaign pool and sets it aside, out of play. Remove each burden with the following burden set icons from the encounter deck, then flip this card over: Helm's Deep, The Road to Isengard, and The Passing of the Grey Company",
+   "flavor": ""
+  },
+  "B": {
+   "text": "<b>Forced:</b> When the players advance to stage 3A, attach A Heavy Burden to the Ring-bearer. Attach each set aside Item boon to Shagrat as a guarded objective. When Shagrat is defeated, return each guarded boon to its owner's hand.\r\n<b>Resolution:</b> If Shagrat is in play, remove each Item boon attached to it from the campaign pool. (The players have lost those boons.)",
+   "flavor": "The will of the Watchers was broken with a suddenness like the snapping of a cord, and Frodo and Sam stumbled forward. Then they ran. Through the gate and past the great seated figures with their glittering eyes. There was a crack. The keystone of the arch crashed almost on their heels, and the wall above crumbled, and fell in ruin. Only by a hair did they escape.\n-The Return of the King"
+  }
+ },
+ "TMoF-074": {
+  "name": "The Black Gate Opens",
+  "subtitle": "The Lord of the Rings - Part 17",
+  "type": "campaign",
+  "encounter_set": "The Black Gate Opens",
+  "illustrator": "Rafał Hrynkiewicz",
+  "A": {
+   "text": "<b>Setup:</b> Each player may change heroes he controls without incurring the +1 threat penalty. The first player may raise each player's threat by 1 to search his deck for Anduril and add it to his hand. Remove each burden with the following burden set icons from the encounter deck: A Shadow of the Past, Flight to the Ford, The Ring Goes South, The Passage of the Marshes, Shelob's Lair",
+   "flavor": "They were come to the last end of their folly, and stood forlorn and chill in the grey light of early day before towers and walls which their army could not assault with hope...\r\n-The Return of the King"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> Record the number of resource tokens on The Black Gate in the notes section of the campaign log. If a Wraith on Wings is in the victory display, remove that copy from the campaign pool. If the first player controls Gwaihir, add him to the campaign pool. The players have earned that boon. If a hero is in its controller's discard pile, do not add that hero's name to the list of fallen heroes.",
+   "flavor": "\"So it ends as I guessed it would,\" his thought said, even as it fluttered away; and it laughed a little within him ere it fled, almost gay it seemed to be casting off at last all doubt and care and fear. And then even as it winged away into forgetfulness it heard voices, and they seemed to be crying in some forgotten world far above: \"The Eagles are coming! The Eagles are coming!\"\n-The Return of the King"
+  }
+ },
+ "TMoF-079": {
+  "name": "Mount Doom",
+  "subtitle": "The Lord of the Rings - Part 18",
+  "type": "campaign",
+  "encounter_set": "Mount Doom",
+  "illustrator": "Chris Rahn",
+  "A": {
+   "text": "<b>Setup:</b> Each player may change heroes he controls without incurring the +1 threat penalty. Place X resource tokens on this card, where X is the number of resource tokens on The Black Gate, as recorded in the campaign log. Remove each burden with the following burden set icons from the encounter deck: Helm's Deep, The Road to Isengard, The Passing of the Grey Company\r\n<b>Forced:</b> At the end of the round, remove 1 resource token from this card. Then, if there are no resource tokens here, the players lose the game.",
+   "flavor": ""
+  },
+  "B": {
+   "text": "<b>Resolution:</b> The first player must choose: - Keep The One Ring card and succumb to the power of Sauron. Then, the players lose the campaign.\r\n- Destroy The One Ring card and defeat the power of Sauron. Then, the players win the campaign.",
+   "flavor": "\"I have come,\" he said. \"But I do not choose to do what I came to do. I will not do this deed. The Ring is mine!\" And suddenly, as he set it on his finger, he vanished from Sam's sight.\n-The Return of the King\n\n\"The realm of Sauron is ended!\" said Gandalf. \"The Ring-bearer has fulfilled his Quest.\" And as the Captains gazed south to the Land of Mordor, it seemded to them that, black against the pall of cloud, there rose a huge shape of shadow, impenetrable, lightning-crowned, filling all the sky. Enormous it reared above the world, and stretched out towards them a vast threatening hand, terrible but impotent: for even as it leaned over them, a great wind took it, and it was all blown away, and passed; and then a hush fell.\n-The Return of the King"
+  }
+ },
+ "TMoF-080": {
+  "name": "Epic Multiplayer Mode",
+  "subtitle": "The Black Gate Opens & Mount Doom",
+  "type": "campaign",
+  "encounter_set": "Mountain of Fire Epic Multiplayer",
+  "illustrator": "Stanislav Dikolenko",
+  "A": {
+   "text": "<b>Setup:</b> Create two separate staging areas: one for The Black Gate Opens and one for Mount Doom. Divide the players into 2 teams, one for each scenario. No more than 4 players can be assigned to each scenario and the number of players assigned to Mount Doom cannot be more than the number of assigned to The Black Gate Opens. Shuffle 1 copy of In Darkness Bind Them into each encounter deck. Place The Eye of Sauron in the Mount Doom staging area with its correspdonding side faceup. Flip this card over and set it next to the Mount Doom quest deck.",
+   "flavor": ""
+  },
+  "B": {
+   "text": "Ignore the Forced effect on the Mount Doom campaign card if it is in play.\r\n<b>Forced:</b> At the end of the round, the first player chooses a scenario (The Black Gate Opens or Mount Doom). Each player at the chosen scenario draws 1 card. Each player at the other scenario reduces his threat by 3. Then, the player who controls the Gwaihir objective-ally may give control of it to another player (at either scenario).\r\nAt the end of the round, if the last player at either scenario is defeated, both teams lose the game. If the Mount Doom scenario is defeated, both teams win the game.",
+   "flavor": "\"His eye is now straining towards us, blind almost to all else that is moving. So we must keep it. Therein lies all our hope.\"\n-Gandalf, The Return of the King"
+  }
+ },
+ "FotBD-020": {
+  "name": "Fog on the Barrow-downs",
+  "subtitle": "The Lord of the Rings Part 1.2",
+  "type": "campaign",
+  "encounter_set": "Fog on the Barrow-downs",
+  "illustrator": "Emrah Elmasli",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Setup:</b> While any player is at stage 4B, the first player cannot lose control of the first player token.",
+   "flavor": "Even in the Shire the rumour of the Barrow-wights of the Barrow-downs beyond the Forest had been heard. But it was not a tale than any hobbit liked to listen to, even by a comfortable fireside far away.\n-The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> The players have earned the Ho! Tom Bombadil! boon card.",
+   "flavor": "At last they set off. They led their ponies down the hill; and then mounting they trotted quickly along the valley. They looked back and saw the top of the old mound on the hill, and from it the sunlight on the gold went up like a yellow flame. Then they turned a shoulder of the Downs and it was hidden from view.\n-The Fellowship of the Ring"
+  }
+ },
+ "TOF-023": {
+  "name": "The Old Forest",
+  "subtitle": "The Lord of the Rings Part 1.1",
+  "type": "campaign",
+  "encounter_set": "The Old Forest",
+  "illustrator": "Brian Valenzuela",
+  "A": {
+   "text": "You are playing Campaign Mode.\n<b>Setup:</b> The first player attaches Old Bogey-stories to a hero in play.",
+   "flavor": "It was not called the Old Forest without reason, for it was indeed ancient, a survivor of vast forgotten woods; and in it there lived yet, ageing no quicker than the hills, the fathers of the fathers of trees, remembering times when they were lords. The countless years had filled them with pride and rooted wisdom, and with malice.\n-The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "<b>Resolution:</b> If there are at least 12 damage tokens on Old Man Willow, the players have earned the Old Bogey-Stories boon card.",
+   "flavor": "Tom Bombadil burst out laughing, \"Well, my little fellows!\" said he, stooping so that he peered into their faces. \"You shall come home with me! The table is all laden with yellow cream, honeycomb, and white bread and butter. Goldberry is waiting. Time enough for questions around the supper table. You follow after me as quick as you are able!\" With that he picked up his lilies, and then with a beckoning wave of his hand went hopping and dancing along the path eastward, still singing loudly and nonsensically.\n-The Fellowship of the Ring"
+  }
+ },
+ "TSoA-001": {
+  "name": "Standard Game Mode",
+  "subtitle": "",
+  "type": "gencon-setup",
+  "encounter_set": "The Siege of Annúminas",
+  "illustrator": "Andreia Ugrai",
+  "A": {
+   "text": "<b>Setup:</b> Arrange the quest cards into three separate quest decks: 1A-3A, 1C-3C, and 1E-3E. Remove the 1C-3C deck and 1E-3E deck from the game. Search the encounter deck for Annúminas, add it to the staging area, and set its city strength to 20. Flip this card over and place it next to the quest deck.",
+   "flavor": "Elendil was the High King and dwelt in the North at Annúminas... -The Return of the King"
+  },
+  "B": {
+   "text": "<b>Forced:</b> When the players advance to stage 2A (and before resolving its 'when revealed' effect), shuffle each set aside ~Dúnedain of Annúminas into the encounter deck. Then shuffle X copies of Host of Angmar into the encounter deck, where X is one less than the number of players in the game, to a minimum of 1.If a player is eliminated from the game, deal 9 damage to Annúminas.",
+   "flavor": ""
+  }
+ },
+ "TSoA-002": {
+  "name": "Epic Multiplayer Mode",
+  "subtitle": "",
+  "type": "gencon-setup",
+  "encounter_set": "The Siege of Annúminas",
+  "illustrator": "Joshua Cairós",
+  "A": {
+   "text": "<b>Setup:</b> Arrange the quest cards into three separate quest decks: 1A-3A, 1C-3C, and 1E-3E. Create three separate staging area, one for each quest. Give each stage its own encounter deck. Divide the players into 3 teams, one team for each stage. The team at stage 1A searches the encounter deck for Annúminas, adds it to the staging area and sets its city strength to 50. Each other team removes their copy of Annúminas from the game. Flip over all 3 Setup cards and place 1 next to each quest deck.",
+   "flavor": ""
+  },
+  "B": {
+   "text": "Each stage 2 can only be defeated at the beginning of the round, and only if each other stage 2 is complete.While the players are at stage 2, each stage gains: \"<b>Forced:</b> At the end of the round, each Host of Angmar in the staging area moves to the next staging area in descending alphabetical order. If it cannot move, discard it and deal 9 damage to Annúminas.\"\nFor example: At the end of the round, there is a Host of Angmar in the staging area at stage 2F. After the teams at stage 2B and 2D resolve their end-of-round effects, the Host of Angmar in the staging area at stage 2F moves to the staging area of 2D.\nIf the last player at a stage is eliminated, the enemy has broken through the city's defenses and all teams lose the game.",
+   "flavor": ""
+  }
+ },
+ "AoDG-032": {
+  "name": "Epic Multiplayer Mode",
+  "subtitle": "Epic Multiplayer Mode",
+  "type": "campaign",
+  "encounter_set": "Attack on Dol Guldur",
+  "illustrator": "Carlos Palma Cruchaga",
+  "A": {
+   "text": "<b>Setup:</b> Create 3 separate staging area, each with its own quest deck and encounter deck. Divide the players into 3 teams, one for each staging area. One team puts Dol Guldur into play in their staging area, attaches a threat dial to it, and sets its value to 5. Then, increase its value by 5 for each player at each stage. For the rest of the game, that threat dial is the siege tracker and it displays the city strength of Dol Guldur. Each other team removes their copy of Dol Guldur. Each other team removes their copy of Dol Guldur from the game. Flip this card over.",
+   "flavor": "...there was long battle under the trees and great ruin of fire...\n-The Return of the King"
+  },
+  "B": {
+   "text": "While Dol Guldur's city strength is 0, each Lieutenant enemy loses indestructible.\nWhile the players are at stage 3, this card gains: \"<b>Forced:</b> After resolving the Forced effect on Dol Guldur, the team with Dol Guldur in their staging area resolves the forced effect on the stage 3 that was not in play at any stage this round. Then, each team discards all progress from their stage 3 and advances to a new stage 3 of their choice. Each team must choose a different stage.\"\n<b>Response:</b> At the end of the round, a player who controls Host of Lórien or Power of Lórien may give control of that card to another player at any stage.\nIf the last player at a stage is eliminated, the siege falls and the entire group loses the game. At the end of the round, if Dol Guldur's city strength is 0 and there are no Lieutenant enemies in play at each stage, Dol Guldur is captured and the players win the game.",
+   "flavor": "They took Dol Guldur, and Galadriel threw down its walls and laid bare its pits, and the forest was cleared.\n-The Return of the King"
+  }
+ },
+ "AoDG-031": {
+  "name": "Standard Game Mode",
+  "subtitle": "Standard Game Mode",
+  "type": "campaign",
+  "encounter_set": "Attack on Dol Guldur",
+  "illustrator": "Álvaro Calvo Escudero",
+  "A": {
+   "text": "<b>Setup:</b> Add Dol Guldur to the staging area, attach a threat dial to it, and set its value to 5. Then, increase it's value by 5 for each player. For the rest of the game, that threat dial is the siege tracker and it displays the city strength of Dol Guldur. Flip this card over.",
+   "flavor": "\"...we were drawing nigh to Dol Guldur, and that is still a very evil place; we do not go that way.\"\n-Legolas, The Fellowship of the Ring"
+  },
+  "B": {
+   "text": "While Dol Guldur's city strength is 0, each Lieutenant enemy loses indestructible.\nWhile the players are at stage 3, this card gains: \"<b>Forced:</b> After resolving the Forced effect on Dol Guldur, randomly select a stage 3 that was not in play this round and resolve its Forced effect. Then, discard all progress from the current stage 3 and advance to a new stage 3 of your choice.\"\nAt the end of the round, if Dol Guldur's city strength is 0 and there are no Lieutenant enemies in play, Dol Guldur is captured and the players win the game.",
+   "flavor": "After the fall of the Dark Tower and the passing of Sauron the Shadow was lifted from the hearts of all who opposed him, but fear and despair fell upon his servants and allies. -The Return of the King"
+  }
+ }
+}

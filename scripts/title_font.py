@@ -305,6 +305,9 @@ for k, ss in samples.items():
             sharp[cv2.dilate((lab_ == i).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 0
     ys, xs = np.nonzero(sharp > 0.02)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    if chr(int(k, 16)) in ".,'" and y1 - y0 > CAP * 0.5:  # a letter cut out as punctuation: Times instead
+        skipped.append(f"{chr(int(k, 16))}: {y1 - y0} px high, a misread letter")
+        continue
     cv2.imwrite(str(FONT / f"{k}.png"), (sharp[y0:y1, x0:x1] * 255).astype(np.uint8))
     metrics["glyphs"][k] = {"top": int(y0 - B), "width": int(x1 - x0), "height": int(y1 - y0),
                             "samples": len(ss)}

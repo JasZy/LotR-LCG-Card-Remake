@@ -5,7 +5,9 @@ match between cards of a layout; art does not, so RANSAC keeps the frame matches
 Every scan of manifest.json with a hero, ally, event or attachment layout. Output has the
 reference card's size (a few scans are larger or smaller). Scans already aligned are skipped.
 Writes out/aligned/<layout>/<code> - <name>.png and out/alignment.csv.
-Run: align.py OUT
+With "encounter": the encounter cards (ENCOUNTER_LAYOUTS), to out/encounter/aligned/<layout>/ and
+out/encounter/alignment.csv.
+Run: align.py OUT [encounter]
 """
 import csv
 import math
@@ -15,9 +17,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from cards import LAYOUTS, REFERENCE, cards, file_stem
+from cards import ENCOUNTER_LAYOUTS, LAYOUTS, REFERENCE, cards, file_stem
 
 OUT = Path(sys.argv[1])
+if sys.argv[2:] == ["encounter"]:
+    LAYOUTS, OUT = ENCOUNTER_LAYOUTS, OUT / "encounter"
 WORK_SCALE = 0.5  # features are found at half size, then the transform is scaled up
 
 sift = cv2.SIFT_create(nfeatures=8000)
@@ -40,7 +44,7 @@ def features(img):
     return sift.detectAndCompute(g, None)
 
 
-all_cards = list(cards())
+all_cards = list(cards(LAYOUTS))
 ref_feats, ref_size = {}, {}
 for layout in LAYOUTS:  # a layout may use another layout's reference (treasure: attachment's)
     p = next(p for p, e, *_ in all_cards if e["code"] == REFERENCE[layout] and not e["errata"])
@@ -75,6 +79,7 @@ for p, e, c, layout, sphere in all_cards:
     print(f"{flag}{out.stem[:40]:40} {layout:10} inliers {inliers:5} "
           f"dx {M[0,2]:7.1f} dy {M[1,2]:7.1f} scale {scale:.4f} rot {angle:6.3f}", flush=True)
 
+OUT.mkdir(parents=True, exist_ok=True)
 with open(OUT / "alignment.csv", "a", newline="", encoding="utf-8") as f:
     cw = csv.writer(f)
     cw.writerows(rows)

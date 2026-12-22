@@ -48,6 +48,16 @@ for d in sorted(ROOT.glob("**/Player")):
         out.append({"path": str(f), "pack": pack, "position": pos, "errata": errata, "code": c["code"],
                     "type": c["type_code"], "sphere": c["sphere_code"], "name": c["name"]})
 
+# the Hobbit boxes' treasures: player cards on RingsDB, but their scans are among the encounter sets
+for d in sorted(ROOT.glob("**/Encounter")):
+    pack = pack_by_name.get(norm(re.sub(r"^\d+ - ", "", d.parent.name)))
+    for f in sorted(d.glob("*/*.jpg")):
+        m = re.match(r"(\d+)\s*-\s*(.*?)( \(errata\))?$", f.stem)
+        c = card_by_pos.get((pack, int(m.group(1)))) if pack and m else None
+        if c and c["type_code"] == "treasure" and pack in ("OHaUH", "OtD") and SequenceMatcher(None, norm(m.group(2)), norm(c["name"])).ratio() >= 0.8:
+            out.append({"path": str(f), "pack": pack, "position": int(m.group(1)), "errata": bool(m.group(3)),
+                        "code": c["code"], "type": c["type_code"], "sphere": c["sphere_code"], "name": c["name"]})
+
 (DATA / "manifest.json").write_text(json.dumps(out, indent=0, ensure_ascii=False), encoding="utf-8")
 from collections import Counter
 print(len(out), "scans indexed")

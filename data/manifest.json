@@ -9048,5 +9048,95 @@
 "type": "attachment",
 "sphere": "fellowship",
 "name": "Orc Disguise"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\01 - Over Hill and Under Hill\\Encounter\\We Must Away, Ere Break of Day\\020 - Sting.jpg",
+"pack": "OHaUH",
+"position": 20,
+"errata": false,
+"code": "131020",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Sting"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\01 - Over Hill and Under Hill\\Encounter\\We Must Away, Ere Break of Day\\021 - Orcrist.jpg",
+"pack": "OHaUH",
+"position": 21,
+"errata": false,
+"code": "131021",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Orcrist"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\01 - Over Hill and Under Hill\\Encounter\\We Must Away, Ere Break of Day\\022 - Glamdring.jpg",
+"pack": "OHaUH",
+"position": 22,
+"errata": false,
+"code": "131022",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Glamdring"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\02 - On the Doorstep\\Encounter\\Flies and Spiders\\019 - Bilbo_s Magic Ring.jpg",
+"pack": "OtD",
+"position": 19,
+"errata": false,
+"code": "132019",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Bilbo's Magic Ring"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\02 - On the Doorstep\\Encounter\\The Lonely Mountain\\020 - The Arkenstone.jpg",
+"pack": "OtD",
+"position": 20,
+"errata": false,
+"code": "132020",
+"type": "treasure",
+"sphere": "neutral",
+"name": "The Arkenstone"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\02 - On the Doorstep\\Encounter\\The Lonely Mountain\\021 - Mithril Shirt.jpg",
+"pack": "OtD",
+"position": 21,
+"errata": false,
+"code": "132021",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Mithril Shirt"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\02 - On the Doorstep\\Encounter\\The Lonely Mountain\\022 - Thror_s Battle Axe.jpg",
+"pack": "OtD",
+"position": 22,
+"errata": false,
+"code": "132022",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Thrór's Battle Axe"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\02 - On the Doorstep\\Encounter\\The Lonely Mountain\\023 - Thror_s Hunting Bow.jpg",
+"pack": "OtD",
+"position": 23,
+"errata": false,
+"code": "132023",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Thrór's Hunting Bow"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\19 - The Hobbit Saga\\02 - On the Doorstep\\Encounter\\The Lonely Mountain\\024 - Thror_s Golden Cup.jpg",
+"pack": "OtD",
+"position": 24,
+"errata": false,
+"code": "132024",
+"type": "treasure",
+"sphere": "neutral",
+"name": "Thrór's Golden Cup"
 }
 ]

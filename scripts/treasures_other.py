@@ -6,10 +6,11 @@
 - Brace of Coneys: a boon event, the only scan of its frame. Its own scan is the template: the
   text box's inside comes from the boon attachments' template (the same box), tinted to this
   card's parchment, and the title is painted out of its bar.
-The encounter set icon, the cost and the VICTORY box come from each card's own scan.
+The cost and the VICTORY box come from each card's own scan; the burdens' set icon is drawn (BURDEN_ICON).
 Run: treasures_other.py OUT DATA [--templates]
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ import numpy as np
 from PIL import Image
 
 import contracts as ct  # the template helpers (and build_cards as ct.bc)
+import mark_fade
 from cards import CARDS, prepared
 
 bc = ct.bc
@@ -31,14 +33,27 @@ MIN_INLIERS = 200  # encounter scans that share the burden frame (found by find_
 B_TEXT_ZONE = (200, 1240, 1392, 1905)   # parchment: text removed
 B_TITLE_ZONE = (180, 370, 292, 1075)    # title bar: title removed
 B_CHAINS_BELOW = 1345                   # the chains hang over the box's top down to here
+B_CHAINS_LOWEST = 1350                  # (their lowest loops, hanging on them, to here)
+B_CHAINS_LOWEST_R = 1400                # the right-hand chain, right of B_CHAINS_SPLIT, hangs lower
+B_CHAINS_SPLIT = 900
+B_BANNER_TOP = 1930                     # the cleaned parchment reaches the TREACHERY banner's line
 B_CORE = [(150, 90, 335, 1210), (95, 1150, 1475, 2005)]
-B_OWN = (1305, 1114, 100)               # encounter set icon: x, y, r, from the card's scan
+# the player burdens' set icons (matched against their scans' discs: 0.84, 0.88)
+BURDEN_ICON = {"143021": "Helm_s_Deep", "144015": "The_Passage_of_the_Marshes"}
+B_BURDEN_BANNER = (470, 1126, 1122, 1180)  # x0 y0 x1 y1: the BURDEN banner from just above its top line
+B_DISC = (1311, 1095, 75)               # encounter set icon's disc: x, y, inner r of the red ring (template; icon drawn)
 B_TEXT = (215, 1378, 1338, 1900)  # top: below the hanging chains
+B_CHAIN_R = (1200, 1405)  # the right-hand chain: lines starting above y stop at x
+# the BURDEN banner's plate, from one sharp scan: the word sits ~20 px further right on the three
+# treasures than on the encounter burdens, so the median doubles its letters
+B_BANNER = (600, 1138, 1000, 1218)
+B_BANNER_FROM = "084 - Overcome by Terror"
 # Brace of Coneys
 C_BOX_IN = (150, 1262, 1418, 1912)      # inside of the text box (from the boon template)
 C_VICTORY = (1140, 1900, 1330, 1985)
-C_TITLE_ZONE = (192, 330, 300, 1075)
-C_TEXT = (215, 1378, 1300, 1895)
+C_TITLE_ZONE = (192, 330, 300, 1010)  # stops above the circle at the column foot
+C_TEXT = (242, 1318, 1300, 1860)  # bottom: above the EVENT banner's top (y ~1880)
+BRACE_EDGE = 45
 TRAITS = {"144014": "Gift."}  # on the scan, not in RingsDB
 SIZE_MAX = 57  # these print their text smaller than the player cards
 TITLE = {"burden": (255, 722, 46, 690), "boon": (257, 672, 46, 700)}  # baseline x, centre y, cap, max length
@@ -125,6 +140,44 @@ def align_to(ref, paths, outdir):
     return out
 
 
+def clean_title_bar(img, zone):
+    """The title bar's grey ghost letters (titles at the same place on every scan): darker than the
+    bar's tone along its length, on the light bar only; filled by LaMa, twice (the first fill leaves
+    specks), and only the filled pixels taken over."""
+    import lama
+    x0, y0, x1, y1 = zone
+    out = img.copy()
+    for thr, grow in ((7, 7), (4, 9)):
+        patch = np.ascontiguousarray(out[y0:y1, x0:x1])
+        g = cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        along = cv2.blur(g, (1, 151))                       # the bar's tone, letters averaged away
+        ghost = (g < along - thr) & (along > 150)
+        ghost = cv2.morphologyEx(ghost.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+        ghost = cv2.dilate(ghost, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow, grow)))
+        filled = lama.fill(patch, ghost * 255).astype(np.float32)
+        w = cv2.GaussianBlur(ghost.astype(np.float32), (0, 0), 1.5)
+        ramp = np.clip(np.minimum(np.arange(w.shape[0]), np.arange(w.shape[0])[::-1]) / 40, 0, 1)
+        w = (w * ramp[:, None])[..., None]  # no step at the zone's ends
+        out[y0:y1, x0:x1] = (w * filled + (1 - w) * patch).clip(0, 255).astype(np.uint8)
+        print(f"  title bar: {int(ghost.sum())} px of ghost letters filled")
+    # small dark specks left (also right under the crest, where the passes above fade out)
+    patch = np.ascontiguousarray(out[y0:y1, x0:x1])
+    g = cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    along = cv2.blur(g, (1, 151))
+    speck = ((g < cv2.medianBlur(g.astype(np.uint8), 31).astype(np.float32) - 10) & (along > 140)).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(speck)
+    speck = np.isin(lab, [i for i in range(1, n) if st[i, 4] < 400]).astype(np.uint8)
+    speck = cv2.dilate(speck, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    if speck.any():
+        filled = lama.fill(patch, speck * 255).astype(np.float32)
+        w = cv2.GaussianBlur(speck.astype(np.float32), (0, 0), 1.0)
+        ramp = np.clip(np.minimum(np.arange(w.shape[0]), np.arange(w.shape[0])[::-1]) / 6, 0, 1)
+        w = (w * ramp[:, None])[..., None]
+        out[y0:y1, x0:x1] = (w * filled + (1 - w) * patch).clip(0, 255).astype(np.uint8)
+        print(f"  title bar: {int(speck.sum())} px of specks filled")
+    return out
+
+
 def burden_template():
     own, enc = burden_scans()
     ref = ct.read(next(p for p in own if "Poisoned" in p))[..., :3]
@@ -134,7 +187,9 @@ def burden_template():
     stack = ct.even_light(stack, B_TEXT_ZONE)
     inks = np.stack([ink_mask(s) for s in stack])
     plain = np.median(stack, 0)
-    zone = ct.zone((H, W), B_TEXT_ZONE, B_TITLE_ZONE)
+    # (down to the TREACHERY banner's top line: the cleaned parchment, not the plain median with
+    # some scans' shapes in it, reaches the banner)
+    zone = ct.zone((H, W), B_TEXT_ZONE[:3] + (B_BANNER_TOP,), B_TITLE_ZONE)
     # without the ink; of what is left the lighter part (faint letter edges the mask missed are darker)
     s_ = stack.copy()
     s_[inks] = np.nan
@@ -145,7 +200,19 @@ def burden_template():
     clean[(~np.isnan(s_[..., 0])).sum(0) < 3] = np.nan  # one or two scans left: too few to trust
     # dark on (nearly) every scan is frame, not text: the chains hanging over the box
     frame = inks.all(0)  # (the encounter burdens' "When Revealed" is on most, not all)
-    frame[B_CHAINS_BELOW:] = False  # lower down, dark on every scan is text on every scan (a hole)
+    # lower down, dark on every scan is text on every scan (a hole), unless it hangs on the chains above
+    # (their lowest loops reach below B_CHAINS_BELOW); at the bottom the banner's line
+    upper = frame.copy()
+    upper[B_CHAINS_BELOW:] = False
+    n, lab = cv2.connectedComponents(frame.astype(np.uint8), connectivity=8)
+    hung = np.isin(lab, np.unique(lab[upper])) & (lab > 0)
+    low = np.zeros_like(frame)
+    low[B_CHAINS_BELOW:B_TEXT_ZONE[3] - 20] = True
+    frame[low & ~hung] = False
+    # the loops end here; below, all-scan ink is text. Right of B_CHAINS_SPLIT the chain hangs lower
+    # (to B_CHAINS_LOWEST_R) and no card's text starts there, so nothing is baked in
+    frame[B_CHAINS_LOWEST:B_TEXT_ZONE[3] - 20, :B_CHAINS_SPLIT] = False
+    frame[B_CHAINS_LOWEST_R:B_TEXT_ZONE[3] - 20, B_CHAINS_SPLIT:] = False
     hole = np.isnan(clean[..., 0]) & zone & ~frame
     have = ~np.isnan(clean[..., 0])
     for sigma in (6, 15, 40, 120):  # holes (text on every scan there): the parchment around them, smoothly
@@ -155,7 +222,12 @@ def burden_template():
         clean[take] = v[take]
         hole &= ~take
         have |= take
-    base = np.where((zone & ~frame)[..., None], np.nan_to_num(clean), plain)
+    # the cleaned parchment into the plain one over ~30 px (a hard switch showed the zone's straight
+    # edges); the chains hanging over the box keep their own edge
+    wz = cv2.GaussianBlur(cv2.erode(zone.astype(np.uint8), np.ones((31, 31), np.uint8)).astype(np.float32), (0, 0), 10)
+    wz = np.maximum(wz, zone & ~cv2.dilate(~zone.astype(bool) * np.uint8(1), np.ones((61, 61), np.uint8)).astype(bool))
+    wz = (wz * (zone & ~frame))[..., None]  # (outside the zone there is no cleaned parchment)
+    base = wz * np.nan_to_num(clean) + (1 - wz) * plain
 
     dev = np.median(np.abs(stack - plain).mean(3), 0)
     core = ct.zone((H, W), *B_CORE)
@@ -165,74 +237,123 @@ def burden_template():
     keep = np.isin(lab, np.unique(lab[core]))
     alpha = np.maximum(core.astype(np.float32), agree * keep)
     alpha[core] = 1
-    x, y, r = B_OWN
-    cv2.circle(alpha, (x, y), r, 0, -1)
+    # hand marks (template_check "burden.jpg"): red = template, green = the card's art
+    for name, value in (("burden.png", 1), ("burden_art.png", 0)):
+        mp = ct.DATA / "frame_marks" / name
+        if mp.exists():
+            m = cv2.GaussianBlur(cv2.imread(str(mp), cv2.IMREAD_GRAYSCALE), (0, 0), 1.5).astype(np.float32) / 255
+            alpha = np.maximum(alpha, m) if value else np.minimum(alpha, 1 - m)
+    if False and (ct.DATA / "frame_marks" / "burden.png").exists():  # off: marks stay solid template (user, 2026-12-21)  # the marks' straight edges against the art: soft
+        alpha = mark_fade.soften(alpha, cv2.imread(str(ct.DATA / "frame_marks" / "burden.png"), cv2.IMREAD_GRAYSCALE))
+    x0, y0, x1, y1 = B_BURDEN_BANNER  # the BURDEN banner, its top lines too
+    alpha[y0:y1, x0:x1] = 1
+    # the set icon's disc is template (build_encounter draws the icon on it): its dark inside from the
+    # scans without their white icons
+    x, y, r = B_DISC
+    cv2.circle(alpha, (x, y), r + 25, 1, -1)
+    d = np.zeros((H, W), np.uint8)
+    cv2.circle(d, (x, y), r + 6, 1, -1)
+    ys, xs = np.nonzero(d)
+    px = stack[:, ys, xs]                      # scans x pixels x 3
+    px[px.mean(2) > 110] = np.nan             # the icon (white) left out
+    m = np.nanmedian(px, axis=0)
+    ok = ~np.isnan(m[:, 0])
+    base[ys[ok], xs[ok]] = m[ok]
     alpha = cv2.GaussianBlur(alpha, (0, 0), 1.0)
-    ct.write(WORK / "burden.png", np.dstack([np.clip(base, 0, 255).astype(np.uint8), (alpha * 255).astype(np.uint8)]))
+    one = ct.read(ALIGNED / "burden" / (B_BANNER_FROM + ".png"))[..., :3].astype(np.float32)
+    x0, y0, x1, y1 = B_BANNER
+    m = np.zeros((H, W), np.float32)
+    m[y0:y1, x0:x1] = 1
+    m = cv2.GaussianBlur(m, (0, 0), 6)[..., None]
+    base = one * m + base * (1 - m)
+    base = clean_title_bar(np.clip(base, 0, 255).astype(np.uint8), B_TITLE_ZONE)
+    ct.write(WORK / "burden.png", np.dstack([base, (alpha * 255).astype(np.uint8)]))
     print("template burden from", len(files), "scans")
 
 
 def brace_template():
+    """Brace of Coneys' own scan with its text painted out by LaMa: its text box is see-through
+    over the art (light spots and all), so no other card's parchment fits it (user: a boon patch
+    gave a near-white box)."""
+    import lama
     scan_path = next(e["path"] for e in bc.MANIFEST if e["code"] == "144014")
-    scan = ct.read(scan_path)[..., :3].astype(np.float32)
-    boon = ct.read(OUT / "templates" / "treasure_boon.png")
-    # register the boon attachments' text box onto this card's (same box, a few px apart)
-    sift = cv2.SIFT_create(nfeatures=6000)
-    band = np.zeros(scan.shape[:2], np.uint8)
-    band[1150:2010] = 255
-    g = lambda im: cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY)
-    k1, d1 = sift.detectAndCompute(g(boon[..., :3]), band)
-    k2, d2 = sift.detectAndCompute(g(scan), band)
-    good = [a for a, b in cv2.BFMatcher().knnMatch(d1, d2, k=2) if a.distance < .75 * b.distance]
-    A, inl = cv2.estimateAffinePartial2D(np.float32([k1[a.queryIdx].pt for a in good]),
-                                         np.float32([k2[a.trainIdx].pt for a in good]), method=cv2.RANSAC,
-                                         ransacReprojThreshold=3)
-    print(f"boon box onto Brace of Coneys: {int(inl.sum())} inliers, dx {A[0, 2]:.1f} dy {A[1, 2]:.1f}")
-    box = cv2.warpAffine(boon[..., :3], A, (scan.shape[1], scan.shape[0]), flags=cv2.INTER_LANCZOS4).astype(np.float32)
+    scan = ct.read(scan_path)[..., :3]
     H, W = scan.shape[:2]
     inside = ct.zone((H, W), C_BOX_IN)
     inside[C_VICTORY[1]:C_VICTORY[3], C_VICTORY[0]:C_VICTORY[2]] = False
-    # tint: the boon box's colour swapped for this card's, both measured smooth (this card around its text)
-    lab_s = cv2.cvtColor(scan.astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
-    lab_b = cv2.cvtColor(box.astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
-    free = inside & ~ct.ink_mask(scan)
-    ms = np.zeros_like(lab_s)
-    for i in range(3):
-        w = cv2.GaussianBlur(free.astype(np.float32), (0, 0), 60)
-        ms[..., i] = cv2.GaussianBlur(lab_s[..., i] * free, (0, 0), 60) / np.maximum(w, 1e-6)
-    mb = np.stack([cv2.GaussianBlur(lab_b[..., i], (0, 0), 60) for i in range(3)], -1)
-    parch = cv2.cvtColor(np.clip(lab_b - mb + ms, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
-    a = cv2.GaussianBlur(cv2.erode(inside.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 2)[..., None]
-    out = parch * a + scan * (1 - a)
+    # the text only: black strokes (the brown burn marks are lighter), and no shape touching the box's
+    # edge (frame, burns reaching in; user: the burn marks did not reach in as far as on the scan)
+    inner = ct.zone((H, W), (C_BOX_IN[0] + 28, C_BOX_IN[1] + 6, C_BOX_IN[2] - 28, C_BOX_IN[3] - 10))
+    lum = cv2.cvtColor(scan.astype(np.uint8), cv2.COLOR_BGR2GRAY)
+    ink = ((lum < 105) & inner).astype(np.uint8)
+    n_, lab_, st_, _ = cv2.connectedComponentsWithStats(cv2.dilate(ink, np.ones((3, 3), np.uint8)))
+    bx0, by0, bx1, by1 = C_BOX_IN[0] + 30, C_BOX_IN[1] + 8, C_BOX_IN[2] - 30, C_BOX_IN[3] - 12
+    ok = np.zeros(n_, bool)
+    for i in range(1, n_):
+        x, y, w, h, area = st_[i]
+        ok[i] = area < 4000 and x > bx0 and y > by0 and x + w < bx1 and y + h < by1
+    hole = cv2.dilate((ok[lab_] & (ink > 0)).astype(np.uint8), np.ones((7, 7), np.uint8))
+    out = lama.fill(np.ascontiguousarray(scan.astype(np.uint8)), hole * 255).astype(np.float32)
     # the title painted out of its bar
-    x0, y0, x1, y1 = C_TITLE_ZONE
-    t = ct.zone((H, W), C_TITLE_ZONE) & ct.ink_mask(scan)
+    t = ct.zone((H, W), C_TITLE_ZONE) & ct.ink_mask(scan.astype(np.float32))
     out = ct.fill(out, t)
     ct.write(WORK / "brace.png", np.dstack([np.clip(out, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)]))
-    print("template Brace of Coneys from its own scan")
+    print("template Brace of Coneys from its own scan, text painted out")
 
 
-def build(card, kind, scan):
-    tpl = ct.read(WORK / ("burden.png" if kind == "burden" else "brace.png"))
-    a = tpl[..., 3].astype(np.float32) / 255
+def set_icon(img, code):
+    """The encounter set icon on the burden's dark disc, as build_encounter draws it."""
+    x, y, _ = B_DISC
+    disc = np.zeros(img.shape[:2], np.float32)
+    cv2.circle(disc, (x, y), 72, 1, -1, lineType=cv2.LINE_AA)
+    disc = cv2.GaussianBlur(disc, (0, 0), 1.5)[..., None]
+    img[:] = img * (1 - disc) + np.array((28, 28, 30), np.float32) * disc
+    p = OUT / "encounter" / "seticons" / f"{BURDEN_ICON[code]}.png"
+    ic = cv2.imread(str(p), cv2.IMREAD_GRAYSCALE).astype(np.float32)[..., None] / 255
+    h, w = ic.shape[:2]
+    y0, x0 = y - h // 2, x - w // 2
+    img[y0:y0 + h, x0:x0 + w] = img[y0:y0 + h, x0:x0 + w] * (1 - ic) + 238 * ic
+
+
+def build(card, kind, scan, e):
+    """Burden or brace in one resampling: template and art (the original scan) through the width
+    correction once, the set icon as a layer, the title and text set on the finished card."""
+    tpl = ct.read(WORK / ("burden.png" if kind == "burden" else "brace.png")).astype(np.float32)
+    F, size = bc.narrowing(tpl.shape)
+    t = bc.warp_once(tpl, F, size)
+    a = (t[..., 3] / 255).clip(0, 1)
     if kind == "burden":
-        a = cv2.erode(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * bc.ART_OVERLAP + 1,) * 2))
+        if bc.ART_OVERLAP:
+            a = cv2.erode(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * bc.ART_OVERLAP + 1,) * 2))
         a = cv2.GaussianBlur(a, (0, 0), bc.ART_FADE)
     a = a[..., None]
-    img = tpl[..., :3].astype(np.float32) * a + scan.astype(np.float32) * (1 - a)
+    orig = ct.read(e["path"])[..., :3]
+    if kind == "burden":
+        al = ALIGNED / "burden" / (Path(e["path"]).stem + ".png")
+        A = bc.recovered_alignment(orig, scan, ALIGNED / "burden" / "alignment.json", al.stem, os.path.getmtime(al))
+    else:
+        A = np.eye(3)  # the brace is its own scan
+    img = t[..., :3].clip(0, 255) * a + bc.art_once(orig, scan, A, F, size, e["code"]) * (1 - a)
+    if kind == "burden":
+        col, na = bc.capture_layer(lambda canvas: set_icon(canvas, card["code"]), scan.shape, F, size)
+        img = img * (1 - na[..., None]) + col
 
-    mask = np.zeros(img.shape[:2], np.float32)
+    mask = np.zeros((size[1], size[0]), np.float32)
     bx, cy, cap, maxw = TITLE["burden" if kind == "burden" else "boon"]
     title, base = ct.titletype.render(card["name"], cap, bc.FONT_DIR)
-    if title.shape[1] > maxw:
+    if title.shape[1] > maxw:  # (along y: the narrowing leaves it)
         title = cv2.resize(title, (maxw, title.shape[0]), interpolation=cv2.INTER_AREA)
     rot = cv2.rotate(title, cv2.ROTATE_90_COUNTERCLOCKWISE)  # reads upwards; the baseline row becomes column `base`
-    X0, Y0 = bx - base, int(round(cy - rot.shape[0] / 2))
+    fx, fy = bc.mapped(F, bx, cy)  # the baseline's x and the title's middle, on the finished card
+    X0, Y0 = int(round(fx - base)), int(round(fy - rot.shape[0] / 2))
     h, w = rot.shape
     mask[Y0:Y0 + h, X0:X0 + w] = np.maximum(mask[Y0:Y0 + h, X0:X0 + w], rot)
 
-    box = B_TEXT if kind == "burden" else C_TEXT
-    bc.TEXT_BOX["treasure-other"] = box
+    box = bc.TEXT_BOX["treasure-other"] = bc.mapped_box(F, *(B_TEXT if kind == "burden" else C_TEXT))
+    bc.RIGHT_AT.pop("treasure-other", None)
+    if kind == "burden":  # the right-hand chain hangs into the box's top right: lines up there stop before it
+        cx, cy = bc.mapped(F, *B_CHAIN_R)
+        bc.RIGHT_AT["treasure-other"] = lambda y, cx=cx, cy=cy, r=box[1]: cx if y < cy else r
     c = dict(card, victory=None)  # Brace prints its victory in the box at the bottom (from the scan)
     for size in range(SIZE_MAX, bc.SIZE_MIN - 1, -1):
         blocks, end = bc.layout_text(c, "treasure-other", size)
@@ -251,6 +372,7 @@ def build(card, kind, scan):
 def main():
     if ct.REDO or not (WORK / "burden.png").exists():
         burden_template()
+        import final_masks; final_masks.apply()  # the hand-finished masks are the alpha, as they are
     if ct.REDO or not (WORK / "brace.png").exists():
         brace_template()
     for e in bc.MANIFEST:
@@ -262,7 +384,7 @@ def main():
             kind, scan = "boon", ct.read(e["path"])[..., :3]
         else:
             kind, scan = "burden", ct.read(ALIGNED / "burden" / (Path(e["path"]).stem + ".png"))[..., :3]
-        img, size = build(card, kind, scan)
+        img, size = build(card, kind, scan, e)
         rel = Path(e["path"]).relative_to(bc.ROOT).with_suffix("")
         for sub, opts in bc.FORMATS.items():
             out = bc.card_path(rel, sub)
