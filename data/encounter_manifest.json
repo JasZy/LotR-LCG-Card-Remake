@@ -18258,5 +18258,15 @@
 "type": "treachery",
 "encounter_set": "The Hunt for the Dreadnaught",
 "name": "Violent Tempest"
+},
+{
+"path": "D:\\LotR LCG\\Enhanced Proxies\\17 - A Shadow in the East\\Player\\073 - Gollum (Enemy).jpg",
+"pack": "ASitE",
+"position": 73,
+"errata": false,
+"code": "ASitE-073",
+"type": "enemy",
+"encounter_set": "Gollum and Smeagol",
+"name": "Gollum"
 }
 ]

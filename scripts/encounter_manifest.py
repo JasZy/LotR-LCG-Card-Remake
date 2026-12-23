@@ -59,14 +59,17 @@ for c in cards:
     by_name[(c["pack_code"], norm(c["name"]))].append(c)
 
 out, problems = [], []
-for f in sorted(ROOT.glob("**/Encounter/**/*.jpg")):
+# the encounter side of a two-sided player card sits with the player cards: "073 - Gollum (Enemy).jpg"
+# (side A is the hero Sméagol, 072); "(Enemy)" left out of the name
+SCANS = sorted(ROOT.glob("**/Encounter/**/*.jpg")) + sorted(ROOT.glob("**/Player/* (Enemy).jpg"))
+for f in SCANS:
     parts = f.relative_to(ROOT).parts
-    folder = parts[parts.index("Encounter") - 1]
+    folder = parts[parts.index("Encounter" if "Encounter" in parts else "Player") - 1]
     pack = pack_by_name.get(norm(re.sub(r"^\d+ - ", "", folder)))
     if pack is None:
         problems.append(f"no pack for folder {folder}: {f.name}")
         continue
-    m = re.match(r"(?:(\d+)([ab]?)\s*-\s*)?(.*?)(_\d+)?( \(errata\))?$", f.stem)
+    m = re.match(r"(?:(\d+)([ab]?)\s*-\s*)?(.*?)(_\d+)?( \(errata\))?$", f.stem.removesuffix(" (Enemy)"))
     pos, side, name, copy, errata = m.group(1), m.group(2), m.group(3), m.group(4), bool(m.group(5))
     if copy:
         problems.append(f"second copy, skipped: {f.relative_to(ROOT)}")

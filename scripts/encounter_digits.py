@@ -30,6 +30,7 @@ SLOTS = json.loads((OUT / "templates" / "slots.json").read_text())
 LIGHT_KINDS = {"eng": ("engagement", "engagement_cost"), "ehp": ("hit_points", "health"),
                "qp": ("quest_points", "quest_points")}  # location: orange on its dark disc
 LTHREAT_BOX = (192, 332, 280, 412)  # location: the threat, dark ink on its light banner (x0 y0 x1 y1)
+STAT_INK_X0 = 258  # the stat digits' baseline is measured right of here (the frame's dark edge: ~248)
 STAT_KINDS = {"threat_strength": "willpower", "attack": "attack", "defense": "defense"}  # field: row
 
 
@@ -136,7 +137,18 @@ def main():
                 c = dg.ink_centre(a)
                 if c is None:
                     continue
-                geo.setdefault(f"estat.{row}", []).append((dg.STAT_X[0] + c[0], y0 + dg.ink_bottom(a), None))
+                # the baseline from the digit alone: the largest piece of near-black ink (the soft
+                # ink took in the cracks in the scroll: willpower, attack came out 9-10 px low,
+                # defense 38 px high; the user saw them on the cards)
+                g = cv2.cvtColor(scan[y0:y1, STAT_INK_X0:dg.STAT_X[1]], cv2.COLOR_BGR2GRAY)
+                n, lab, st, _ = cv2.connectedComponentsWithStats((g < 95).astype(np.uint8))
+                if n < 2:
+                    continue
+                i = 1 + int(np.argmax(st[1:, 4]))
+                if st[i, 4] < 150:
+                    continue
+                # the alpha > 0.5 edge (the build's baseline) lies ~1 px outside the near-black ink
+                geo.setdefault(f"estat.{row}", []).append((dg.STAT_X[0] + c[0], y0 + st[i, 1] + st[i, 3], None))
                 big = np.zeros((a.shape[0] + 120, a.shape[1] + 90), np.float32)  # as digits.py: 90 x 120
                 big[60:60 + a.shape[0], 45:45 + a.shape[1]] = a
                 bx_, by_ = int(round(c[0])) + 45, int(round(c[1])) + 60

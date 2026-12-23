@@ -30,7 +30,8 @@ MARK_FADE = set()  # off: marked areas stay solid template, no fade at their edg
 OWN_FRAME = {"ship-enemy": {"keep": [(198, 1362, 1370, 1886),   # the ship box parchment, inside its grey border
                                      (1245, 1180, 1385, 1240)],  # set number
                             "circles": [(1313, 1095, 82)],       # set icon disc
-                            "own_box": [(186, 1356, 1382, 1892)]}}  # but the parchment's tint: its own scans (user: too light)
+                            "own_box": [(186, 1356, 1382, 1892)],
+                            "parchment": (120, 1335, 1450, 1905)}}  # where the box's light parchment may reach  # but the parchment's tint: its own scans (user: too light)
 BANNER = {"objective-ally": (505, 1912, 1060, 1982), "enemy": (505, 1903, 1005, 1987)}  # x0, y0, x1, y1
 
 
@@ -54,7 +55,9 @@ def main():
         out = tpl.astype(np.float32)
         if variant in OWN_FRAME:  # a frame of its own: all of it from the type's median, but where that
             keep = np.zeros(tpl.shape[:2], np.float32)  # median carries text or digits (base template there)
-            for kx0, ky0, kx1, ky1 in OWN_FRAME[variant]["keep"] + NUMBER_AREAS.get(base, []):
+            # (not the base's title bar: the ship's jaws reach over its ends; title_texture.py makes
+            # the bar from the ship scans)
+            for kx0, ky0, kx1, ky1 in OWN_FRAME[variant]["keep"] + NUMBER_AREAS.get(base, [])[:-1]:
                 keep[ky0:ky1, kx0:kx1] = 1
             for cx, cy, r in OWN_FRAME[variant]["circles"]:
                 cv2.circle(keep, (cx, cy), r, 1, -1)
@@ -78,12 +81,21 @@ def main():
                 target = np.median(per_scan, 0)
                 print(f"  {variant}: parchment {np.round(target, 1)}, the base's grain only (user: its brown stains read too dark)")
                 px0, py0, px1, py1 = OWN_FRAME[variant]["keep"][0]  # exactly where the base parchment is kept
-                L = cv2.cvtColor(out[..., :3].clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+                # the base's grain (the base template's own parchment, so also outside the kept
+                # rectangle), over all of the ship box's parchment: only the rectangle had it, the
+                # margin around it was the scans' smooth median (user: rectangular brightness jumps)
+                L = cv2.cvtColor(tpl[..., :3], cv2.COLOR_BGR2GRAY).astype(np.float32)
                 grain = (L - cv2.GaussianBlur(L, (0, 0), 4)) * 1.0 + (cv2.GaussianBlur(L, (0, 0), 4) - cv2.GaussianBlur(L, (0, 0), 40)) * 0.35
-                parch = target[None, None, :] + grain[..., None]
-                w2 = np.zeros(tpl.shape[:2], np.float32)
-                w2[py0:py1, px0:px1] = 1
-                w2 = cv2.GaussianBlur(w2, (0, 0), 3)[..., None]
+                parch = target[None, None, :] + np.clip(grain, -30, 30)[..., None]
+                m8 = med.clip(0, 255).astype(np.uint8)
+                light = (cv2.cvtColor(m8, cv2.COLOR_BGR2GRAY) > 150) & ((m8.max(2).astype(int) - m8.min(2)) < 45)
+                area = np.zeros(tpl.shape[:2], np.uint8)
+                ax0, ay0, ax1, ay1 = OWN_FRAME[variant]["parchment"]
+                area[ay0:ay1, ax0:ax1] = light[ay0:ay1, ax0:ax1]
+                area = cv2.morphologyEx(area, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+                area = cv2.morphologyEx(area, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+                area[py0:py1, px0:px1] = 1
+                w2 = cv2.GaussianBlur(area.astype(np.float32), (0, 0), 2)[..., None]
                 out[..., :3] = out[..., :3] * (1 - w2) + parch * w2
         out[..., :3] = med * w + out[..., :3] * (1 - w)
         out[..., 3:] = np.maximum(out[..., 3:], w * 255)
@@ -107,5 +119,10 @@ def main():
 
 
 if __name__ == "__main__":
+    import title_texture
+    # the bases' title bars first: the variants take them over
+    title_texture.apply(Path(sys.argv[1]), ["enemy", "treachery", "location", "objective", "objective-ally",
+                                            "objective-location"])
     main()
+    title_texture.apply(Path(sys.argv[1]), ["ship-enemy"])
     import final_masks; final_masks.apply()  # the hand-finished masks are the alpha, as they are
