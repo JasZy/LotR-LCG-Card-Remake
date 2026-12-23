@@ -22,8 +22,9 @@ SCANS = Path(sys.argv[2] if len(sys.argv) > 2 else "D:/LotR LCG/Enhanced Proxies
 PACKS = {"01 - The Black Riders": "TBR", "02 - The Road Darkens": "RD", "03 - The Treason of Saruman": "ToS",
          "04 - The Land of Shadow": "TLoS", "05 - The Flame of the West": "TFotW",
          "06 - The Mountain of Fire": "TMoF", "04 - Fog on the Barrow-downs": "FotBD",
-         "05 - The Old Forest": "TOF", "08 - The Siege of Annuminas": "TSoA", "09 - Attack on Dol Guldur": "AoDG"}
-BY_NAME = {"AoDG": {"Standard Game Mode": "AoDG-031", "Epic Multiplayer Mode": "AoDG-032"}}  # numbered 000
+         "05 - The Old Forest": "TOF"}
+# The Siege of Annuminas' and Attack on Dol Guldur's Standard / Epic Multiplayer Mode setup cards are
+# left out for now: landscape scenario cards in the original (gencon-setup), not this portrait frame
 # Revised Core sheet: page -> (code, side); the other pages are boons and burdens
 REVCORE = {1: ("RevCore-129", "A"), 2: ("RevCore-129", "B"), 3: ("RevCore-130", "A"), 4: ("RevCore-130", "B"),
            5: ("RevCore-131", "A"), 6: ("RevCore-131", "B")}
@@ -52,7 +53,7 @@ def main():
             if title in NOT_CAMPAIGN:
                 continue
             side = "B" if title == "Reverse" or m[4] else "A"
-            code = BY_NAME.get(pack, {}).get(title) or f"{pack}-{int(m[1]):03d}"
+            code = f"{pack}-{int(m[1]):03d}"
             group = "saga"
         c = cards.get(code)
         assert c and c["type_code"] in ("campaign", "gencon-setup"), f"{p}: {code} is not a campaign card"

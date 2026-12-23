@@ -64,6 +64,9 @@ def groups():
     g["psq neutral"] = ([OUT / "side_quests" / "psq_neutral.png"], OUT / "side_quests" / "aligned", "neutral")
     g["esq"] = ([OUT / "encounter" / "side_quests" / "esq.png"], OUT / "encounter" / "side_quests" / "aligned", None)
     g["burden"] = ([OUT / "treasures" / "burden.png"], OUT / "treasures" / "aligned" / "burden", None)
+    g["campaign"] = ([OUT / "campaign" / "front.png"], OUT / "campaign" / "aligned" / "A", None)
+    for side in "AB":  # quest cards (quest.py), composed on their side like the side quests
+        g[f"quest {side}"] = ([OUT / "quest" / f"quest_{side}.png"], OUT / "quest" / "aligned" / side, None)
     return {k: v for k, v in g.items() if all(p.exists() for p in v[0])}
 
 
@@ -87,13 +90,13 @@ def frame(name, files):
     bc = _bc()
     p = files[0]
     shape = read(p).shape
-    encounter = p.parent in (E, OUT / "encounter" / "side_quests")
+    encounter = p.parent in (E, OUT / "encounter" / "side_quests", OUT / "campaign", OUT / "quest")
     saved, bc.WIDTH_SCALE = bc.WIDTH_SCALE, ENCOUNTER_SCALE if encounter else PLAYER_SCALE
     try:
         if p.parent in (T, E):  # onto the master card, then narrowed
             return bc.final_matrix(p.stem.rsplit("_", 1)[0]), (bc.final_w(shape[1]), shape[0])
         # side quests are composed on their side: their y is the finished card's x
-        return bc.narrowing(shape, axis=0 if name.startswith("psq") or name == "esq" else 1)
+        return bc.narrowing(shape, axis=0 if name.startswith(("psq", "quest")) or name == "esq" else 1)
     finally:
         bc.WIDTH_SCALE = saved
 
@@ -176,8 +179,29 @@ def fill(stroke):
     return out
 
 
+# a group that is another's template, image and mask, except in its own part (white in the file):
+# follower -> (leader, file in MASKS). User: quest A = all of quest B except the shield (B only)
+FOLLOW = {"quest A": ("quest B", "quest A own.png")}
+
+
+def follow(name, leader, own_file):
+    """The follower's template and mask: the leader's outside its own part, its own inside (a 1.5 px
+    soft seam). Leaves the follower's own part as it was, so running it again changes nothing."""
+    g = groups()
+    if name not in g or leader not in g or not (MASKS / own_file).exists():
+        return
+    own = read(MASKS / own_file, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+    k = np.clip(cv2.GaussianBlur(own, (0, 0), 1.5), 0, 1)[..., None]
+    for p, q in zip(g[name][0], g[leader][0]):
+        t, s = read(p).astype(np.float32), read(q).astype(np.float32)
+        t = s * (1 - k) + t * k
+        write(p, t.round().clip(0, 255).astype(np.uint8))
+        write(mask_path(name), t[..., 3].round().clip(0, 255).astype(np.uint8))
+    print(f"  {name}: {leader}'s template and mask, except its own part ({own_file})")
+
+
 def apply(names=None):
-    """Each mask onto its template files' alpha."""
+    """Each mask onto its template files' alpha; then the followers (FOLLOW) of the ones done."""
     for name, (files, _, _) in groups().items():
         if (names and name not in names) or not mask_path(name).exists():
             continue
@@ -191,6 +215,9 @@ def apply(names=None):
                 t = np.dstack([t, m])
             t[..., 3] = m
             write(p, t)
+    for name, (leader, own_file) in FOLLOW.items():
+        if not names or name in names or leader in names:
+            follow(name, leader, own_file)
 
 
 def cmd_init():
@@ -244,6 +271,7 @@ def cmd_read():
         done.append(name)
     if done:
         apply(set(done))
+        done += [f for f, (leader, _) in FOLLOW.items() if leader in done and f not in done]
         for name in done:
             files, folder, want = groups()[name]
             preview(name, files, folder, want)
