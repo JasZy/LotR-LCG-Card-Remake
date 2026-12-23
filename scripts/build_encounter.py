@@ -37,7 +37,7 @@ DIVIDER = cv2.imread(str(ENC / "icons" / "divider.png"), cv2.IMREAD_GRAYSCALE).a
 # per layout: title strip, its lettering, widest title, text box (x0, x1, top, bottom)
 LAYOUT = {
     "enemy": {"title_area": [300, 1243, 1280, 1330], "title": {"cap_px": 51.0, "baseline": 64.0, "centre": 489.5},
-              "title_max_w": 900, "text_box": (205, 1340, 1378, 1878), "disc": (1313, 1095), "set_number": (1313, 1209)},
+              "title_max_w": 900, "text_box": (205, 1340, 1366, 1878), "disc": (1313, 1095), "set_number": (1313, 1209)},  # (top: traits 12 px higher, as the scans)
     # treachery: the title sideways in the left column, reading upward (strip upright: rows = across)
     "treachery": {"title_area": [150, 330, 290, 1090], "title": {"cap_px": 51.0, "baseline": 107.0, "centre": 382.0},
                   "title_max_w": 660, "text_box": (205, 1330, 1290, 1880), "disc": (1310, 1096),
@@ -84,9 +84,16 @@ DISC_R = 72                   # the dark disc the set icon sits on (the ring's i
 DISC_COLOUR = (28, 28, 30)    # BGR, the scans' disc
 ICON_WHITE = 238
 NUMBER_SIZE = 32              # px, Times: the "4/14" under the disc
+NUMBER_DROP = 3               # px further down: it sat a little high in its plate (user, 2026-12-23)
 NUMBER_WHITE = (236, 236, 236)
 
-BURDEN_TEXT_BOX = (220, 1300, 1375, 1885)
+# burdens: the text from the top (the scans' first line at ink top ~1363, with or without traits), not mid-box
+BURDEN_TEXT_BOX = (220, 1300, 1349, 1885)
+BURDEN_TRAIT_TOP = 1279  # the burdens' trait line (line top): right under the banner (bc.TRAIT_TOP)
+# traits at one size on every encounter type, whatever the rules text shrinks to (scans: ~61.5 px, 2026-12-23)
+bc.TRAIT_SIZE.update({k: 61.5 for k in ("enemy", "treachery", "location", "objective", "objective-ally",
+                                        "objective-hero", "objective-ally-boon", "objective-location")})
+bc.TRAIT_AFTER.update({"enemy": 0.12})
 
 FIXES = {  # Hall of Beorn's text against the scans: code -> [(field, wrong, right)]
     "Core-089": [("shadow", "gets 1 [attack]. (3 [attack]", "gets +1 [attack]. (+3 [attack]")],
@@ -353,6 +360,7 @@ def gold_ring(img, layout, _cache={}):
 def set_number(img, layout, n, total):
     """A copy of the card (uint8) with its number in the set, "n/total", on the plate under the disc."""
     x, base = bc.master_xy(layout, *LAYOUT[layout]["set_number"])  # drawn on the finished card
+    base += NUMBER_DROP
     m = Image.new("L", (img.shape[1], img.shape[0]), 0)
     ImageDraw.Draw(m).text((x, base), f"{n}/{total}", font=bc.font("r", NUMBER_SIZE), fill=255, anchor="ms")
     a = np.array(m, np.float32)[..., None] / 255
@@ -364,8 +372,11 @@ def set_number(img, layout, n, total):
 def layout_text(card, layout, size):
     if layout not in LAYOUT:
         return bc_layout_text(card, layout, size)
-    plain = dict(card, victory=None)
+    burden = layout in bc.TRAIT_TOP  # (set while a burden is built)
+    plain = dict(card, victory=None, traits=None if burden else card.get("traits"))
     blocks, y = bc_layout_text(plain, layout, size)
+    if burden and (card.get("traits") or "").strip():  # its trait line pinned under the banner, apart from the text
+        blocks = bc_layout_text({"traits": card["traits"]}, layout, size)[0][:1] + blocks
     x0, x1, top, bottom = bc.TEXT_BOX[layout]  # (build() sets it on the finished card)
     if card.get("shadow"):
         y += size * 0.3
@@ -386,7 +397,7 @@ def layout_text(card, layout, size):
             right.append((ly, [(x + x1 - width - items[0][0], t, w) for x, t, w in items]))
         blocks.append((right, size))
         y += size * bc.LEAD
-    if LAYOUT[layout].get("centred") and y < bottom:  # treachery, location: the text sits mid-box
+    if LAYOUT[layout].get("centred") and y < bottom and not burden:  # treachery, location: the text sits mid-box
         d = (bottom - y) / 2
         blocks = [((("divider", ls[1], ls[2] + d) if isinstance(ls, tuple) else [(ly + d, it) for ly, it in ls]), sz)
                   for ls, sz in blocks]
@@ -448,10 +459,12 @@ def main():
         card["pack_code"] = rdb_pack(card)
         if sphere == "burden":  # below the chains that hang over the box (x0, x1, top, bottom)
             saved, bc.TEXT_BOX[layout] = bc.TEXT_BOX[layout], BURDEN_TEXT_BOX
+            bc.TRAIT_TOP[layout] = BURDEN_TRAIT_TOP
             try:
                 img, size = bc.build(card, aligned)
             finally:
                 bc.TEXT_BOX[layout] = saved
+                bc.TRAIT_TOP.pop(layout, None)
         else:
             img, size = bc.build(card, aligned)
         rel = Path(e["path"]).relative_to(bc.ROOT).with_suffix("")

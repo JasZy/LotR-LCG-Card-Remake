@@ -31,7 +31,8 @@ ALIGNED = WORK / "aligned"
 REF = "TSoH-048"  # Find Water
 
 # geometry, card upright (1889 x 1384), x0 y0 x1 y1
-BANNER_IN = (285, 100, 1605, 222)       # the title banner's inside: the title is removed here
+BANNER_IN = (285, 100, 1605, 222)       # the title banner's inside
+TITLE_BAND = (330, 128, 1570, 210)      # where titles print in it: the title is removed here
 BOX_IN = (150, 826, 1752, 1250)         # the text box's inside: the text is removed here
 SHIELD = (232, 725, 64)                 # quest points: the shield's dark inside, cx cy r
 SHIELD_BOX = (160, 650, 305, 800)
@@ -225,12 +226,41 @@ def make_template():
     disc_in = inner(DISC_BOX, lambda s: disc(s, DISC[0], DISC[1], DISC[2] - 4))
     plate_in = inner(PLATE, lambda s: zone(s, (PLATE[0] + 8, PLATE[1] + 5, PLATE[2] - 8, PLATE[3] - 5)))
     box_in = inner(BOX_IN, lambda s: zone(s, BOX_PARCH) & ~zone(s, VICTORY))  # VICTORY: the median's
-    parts = [(BANNER_IN, ink_mask, inner(BANNER_IN, lambda s: banner_inside(plain))), (BOX_IN, ink_mask, box_in),
+    parts = [(BANNER_IN, ink_mask, None), (BOX_IN, ink_mask, box_in),
              (SHIELD_BOX, lambda im: light_mask(im, shield_in, True), shield_in),
              (DISC_BOX, lambda im: light_mask(im, disc_in), disc_in),
              (PLATE, lambda im: light_mask(im, plate_in), plate_in)]
     for (x0, y0, x1, y1), mask, where in parts:
         m = np.stack([mask(stack[i, y0:y1, x0:x1]) for i in range(N)])
+        if (x0, y0, x1, y1) == BANNER_IN:
+            # only the band the title sits in, a soft-edged strip off the rim and its shading: there
+            # the median of the scans without their letters, holes filled along the rows (the
+            # banner shades from top to bottom, not across); the rest the plain median, as printed
+            bx0, by0, bx1, by1 = TITLE_BAND
+            s = stack[:, by0:by1, bx0:bx1].astype(np.float32)
+            s[m[:, by0 - y0:by1 - y0, bx0 - x0:bx1 - x0]] = np.nan
+            # each scan's own tone off (its banner's ends, free of letters on nearly every card): the
+            # few scans clean in the middle are not the median's tone there
+            ends = np.concatenate([s[:, :, :60], s[:, :, -60:]], axis=2).reshape(len(s), -1, 3)
+            tone = np.nanmedian(ends, axis=1)
+            s += (np.nanmedian(tone, axis=0) - tone)[:, None, None, :]
+            clean = np.nanmedian(s, axis=0)
+            hole = (~np.isnan(s[..., 0])).sum(0) < 5
+            for sx in (15, 40, 120, 400):
+                have = (~hole).astype(np.float32)
+                w = cv2.GaussianBlur(have, (0, 0), sigmaX=sx, sigmaY=0.8)
+                v = cv2.GaussianBlur(np.nan_to_num(clean) * have[..., None], (0, 0), sigmaX=sx, sigmaY=0.8) \
+                    / np.maximum(w, 1e-6)[..., None]
+                take = hole & (w > 0.1)
+                clean[take] = v[take]
+                hole &= ~take
+            clean[hole] = plain[by0:by1, bx0:bx1][hole]
+            wz = np.zeros((by1 - by0, bx1 - bx0), np.float32)
+            wz[6:-6, 12:-12] = 1
+            wz = cv2.GaussianBlur(wz, (0, 0), sigmaX=8, sigmaY=3)[..., None]
+            base[by0:by1, bx0:bx1] = wz * clean + (1 - wz) * plain[by0:by1, bx0:bx1]
+            print(f"  title band: {int(((~np.isnan(s[..., 0])).sum(0) < 5).sum())} px from along the rows")
+            continue
         if mask is ink_mask:
             if (x0, y0, x1, y1) == BOX_IN:
                 # the frame's ornaments reaching over the parchment's edge (printed on every scan): kept
@@ -245,6 +275,14 @@ def make_template():
                 orn = cv2.dilate(orn.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
                 where = where & ~orn
             clean = parchment(stack[:, y0:y1, x0:x1], ~m & where)
+            if (x0, y0, x1, y1) == BOX_IN:
+                # the tint median comes out darker than the scans' parchment: lifted to their level
+                # (each scan's own light, free of print), per channel
+                free = ~m & where
+                want = np.median([np.percentile(stack[i, y0:y1, x0:x1][free[i]], 75, axis=0) for i in range(N)], 0)
+                have = np.percentile(clean[where], 75, axis=0)
+                clean = clean * (want / have)
+                print(f"  text box: parchment {np.round(have)} -> scans' {np.round(want)}")
             wz = cv2.GaussianBlur(where.astype(np.float32), (0, 0), 1.5) * where
             base[y0:y1, x0:x1] = wz[..., None] * clean + (1 - wz[..., None]) * plain[y0:y1, x0:x1]
             continue

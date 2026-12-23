@@ -62,10 +62,31 @@ VERTICAL_TITLE = {"event"}  # titles set sideways, reading upward (build_encount
 TITLE_MAX_W = {"hero": 760, "ally": 820, "attachment": 745, "event": 640}
 # text box: x0, x1, y_top, y_bottom; heroes keep clear of the sphere icon bottom left
 # (the scans' lines reach x 1340: Sneak Attack's flavour, Swift Raider)
-TEXT_BOX = {"hero": (205, 1340, 1378, 1878), "ally": (205, 1340, 1378, 1878),
-            "event": (228, 1372, 1330, 1880), "attachment": (200, 1340, 1268, 1878),
-            "treasure-hobbit": (200, 1300, 1268, 1800)}  # the set icon sits bottom right
-alias(TITLE_AREA, TITLE_MAX_W, TEXT_BOX, TITLE_M["layouts"])
+# (the scans' trait line starts at y 1377 (ally) / 1378 (hero), ours was 13-14 px lower)
+# (tops: where the scans' trait line starts, measured 2026-12-23: attachment 11 px, treasure-hobbit 12 px
+# and event 44 px higher than before)
+TEXT_BOX = {"hero": (205, 1340, 1365, 1878), "ally": (205, 1340, 1364, 1878),
+            "event": (228, 1372, 1286, 1880), "attachment": (200, 1340, 1257, 1878),
+            "treasure-hobbit": (200, 1300, 1256, 1800)}  # the set icon sits bottom right
+# traits at one size whatever the rules text shrinks to (user: every type): the scans print them ~62.5 px on every
+# card (attachments, treasures the same, events ~63) (trait line width against ours, 51 cards, 2026-12-23: 61.5 px in our Times), also where the rules text is set smaller
+TRAIT_SIZE = {"ally": 61.5, "hero": 61.5, "attachment": 61.5, "treasure-hobbit": 61.5, "event": 62}
+# space between the traits and the rules text, x the body size (ally: the scans' body starts 73 px below the traits' top)
+TRAIT_AFTER = {"ally": 0.12, "hero": 0.22,  # (hero: the body 78 px below the traits' top, ally 73)
+                "attachment": 0.22, "treasure-hobbit": 0.24, "event": -0.06}  # (event: the trait line and the body only 61 px apart)
+# no traits: the rules text starts where it would under a trait line (user; the event scans: 1358 against 1304)
+TRAIT_RESERVE = {"ally", "hero", "attachment", "treasure", "treasure-hobbit", "event"}
+# the trait line at a fixed height (its line top, on the finished card), the rest of the text where it
+# was: burdens print their traits right under the BURDEN banner (scans: ink top ~1292; user). Set by
+# build_encounter.py and treasures_other.py while they build a burden
+TRAIT_TOP = {}
+# long titles shrink evenly (height too), on their baseline, instead of only getting narrower: the ally
+# scans do (Eagles of the Misty Mountains ~0.8, Knight of the White Tower ~0.9)
+TITLE_SHRINK = {"ally"}
+# the template made lighter in a box (x0, y0, x1, y1): its dark pixels times gain (lum < dark), soft
+# edged: the ally cost shield came out ~13% darker than on the scans (median of 51 cards)
+TEMPLATE_GAIN = {"ally": ((235, 100, 455, 395), 1.14, 110)}
+alias(TITLE_AREA, TITLE_MAX_W, TEXT_BOX, TITLE_M["layouts"], TRAIT_SIZE, TRAIT_AFTER, TEMPLATE_GAIN)
 SCAN_TITLE = set()  # layouts whose title bar is marked as card art: the scan's printed title stays
 HERO_ICON = (330, 1785)  # below y 1785, hero lines start at x 330
 # body text: the originals set it at about 60 px (cap height 40) with lines 1.07 x the size apart, and only go
@@ -323,17 +344,23 @@ def layout_text(card, layout, size):
     blocks, y = [], top
     lead = size * LEAD
     traits = (card.get("traits") or "").strip()
+    if not traits and layout in TRAIT_RESERVE:  # an empty trait line
+        y += TRAIT_SIZE.get(layout, size) * LEAD + size * TRAIT_AFTER.get(layout, 0.25)
     if traits:
+        tsize = TRAIT_SIZE.get(layout, size)
         toks = token_space_fix(typographic(traits), tokens(typographic(traits), "bi"))
-        lines, _ = wrap(toks, size, left_at, R, y, lead)
+        lines, _ = wrap(toks, tsize, left_at, R, y, tsize * LEAD)
         # centre every trait line
         centred = []
         for ly, items in lines:
             width = items[-1][0] + items[-1][2] - items[0][0]
             shift = (x0 + x1) / 2 - width / 2 - items[0][0]
             centred.append((ly, [(x + shift, t, w) for x, t, w in items]))
-        blocks.append((centred, size))
-        y += lead * len(lines) + size * 0.25
+        if layout in TRAIT_TOP:  # pinned: moved up (or down) to its place; the text below is not
+            dy = TRAIT_TOP[layout] - y
+            centred = [(ly + dy, items) for ly, items in centred]
+        blocks.append((centred, tsize))
+        y += tsize * LEAD * len(lines) + size * TRAIT_AFTER.get(layout, 0.25)
     text = card.get("text") or ""
     for pi, para in enumerate(p for p in text.split("\n") if p.strip()):
         if pi:
@@ -388,6 +415,9 @@ STAT_ROWS = ("willpower", "attack", "defense")
 SHADE_REACH = 8  # px around a digit where its averaged shadow is kept
 SHADE_GAIN = {"cost_ally": (1.9, 0.7, 11), "cost_event": (1.6, 0.35, 11), "cost_attachment": (1.5, 0.6, 11)}
 SHADE_DROP = {"cost_event": (21, 1.3, 5), "hp": (8, 0.9, 3)}  # kind: (length in px, darkness, softness): cast down-right
+# values whose ink does not sit on the digits' baseline: lifted by px (the dash is printed at mid-height:
+# its centre at y 235.5 on Ranger of the North's scan, the digits' baseline at 281)
+VALUE_LIFT = {("cost_ally", "-"): 42}
 OUTLINE = {"hp": (4, 0.92, 10, 0.6)}  # kind: (outline px, its darkness, glow blur, glow darkness): the scans' black edge and shade
 
 
@@ -405,8 +435,24 @@ def master(kind, value, _cache={}):
         if shade is not None:  # the digit's own shadow only: the averaging also catches the pattern behind it
             near = cv2.dilate((m[..., 3] > 64).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SHADE_REACH + 1,) * 2))
             shade = shade * cv2.GaussianBlur(near.astype(np.float32), (0, 0), SHADE_REACH / 3)
-        _cache[key] = (m[..., :3], m[..., 3] / 255, shade)
+        _cache[key] = (m[..., :3], clear_holes(m[..., 3] / 255), shade)
     return _cache[key]
+
+
+def clear_holes(a):
+    """The inside of a digit's loops (0, 6, 8, 9...) fully see-through: averaging the scans left half
+    ink there (a dark blotch inside the stat 0). Only the edge's anti-aliasing (~1.5 px) stays."""
+    ink = (a > 0.5).astype(np.uint8)
+    n, lab = cv2.connectedComponents(1 - ink, connectivity=4)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
+    holes = np.isin(lab, [k for k in range(1, n) if k not in border]) & (ink == 0)
+    if not holes.any():
+        return a
+    dist = cv2.distanceTransform(1 - ink, cv2.DIST_L2, 3)
+    keep = np.clip(2.0 - dist, 0, 1)  # 1 next to the ink, 0 from 2 px in
+    out = a.copy()
+    out[holes] = a[holes] * keep[holes]
+    return out
 
 
 def place(img, m_col, m_a, shade, at):
@@ -466,6 +512,8 @@ def numbers(img, card, layout, scan):
             print(f"  {slot} {vals[slot]!r}: taken from the scan")
             continue
         col, a, shade = master(kind, vals[slot])
+        if (kind, vals[slot]) in VALUE_LIFT:
+            at = (at[0], at[1] - VALUE_LIFT[(kind, vals[slot])])
         if kind in OUTLINE:  # a thin black outline and a dark glow drawn from the digit's own shape
             r, dark, sigma, glow = OUTLINE[kind]
             af = a.astype(np.float32)
@@ -606,11 +654,89 @@ def art_in_master(scan_path, layout, aligned):
                           borderMode=cv2.BORDER_REPLICATE)
 
 
+STAT_SLOT = (48, 128, 14)  # half width, height above the baseline, depth below it: a stat digit's area
+STAT_OVAL = (68, 36)       # the lightened oval: half height, half width (px)
+STAT_OVAL_UP = 50          # its centre above the digits' baseline (the digits are ~112 px tall)
+STAT_OVAL_FULL = 0.35      # fully cleaned out to this part of the radius, then fading to the edge
+STAT_LIGHTER = 1.03        # the oval a little lighter than the scans' parchment level (the fade takes some back)
+
+
+def stat_levels(layout):
+    """Per stat row, how light the scans' parchment is behind the digit (luminance, 75th percentile of a
+    60 x 105 box over the aligned scans of the layout; median). Cached in out/templates/_stat_clean."""
+    f = OUT / "templates" / "_stat_clean" / f"levels_{layout}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    lum = lambda c: c.astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
+    files = sorted((OUT / "aligned" / layout).glob("*.png"))[:200]
+    levels = {}
+    for stat in STAT_ROWS:
+        cx, base = (int(round(v)) for v in DIGIT_AT[f"stat.{stat}"])
+        vals = [np.percentile(lum(read(p)[base - 100:base + 5, cx - 30:cx + 30, :3]), 75) for p in files]
+        levels[stat] = float(np.median(vals))
+    f.parent.mkdir(exist_ok=True)
+    f.write_text(json.dumps(levels))
+    return levels
+
+
+def stat_holes_clean(path, bgr):
+    """The template's stat number areas scrambled and lightened (user, 2026-12-23): the cleaned
+    slots keep blotches of the scans' digits, seen through the 0 and round every digit. Each pixel
+    column of an area is shuffled up and down (the parchment's vertical grain stays, no shape does),
+    then pixels darker than the parchment round the area are lifted to it; soft edged.
+    Cached in out/templates/_stat_clean (the template itself is left as it is)."""
+    cache = OUT / "templates" / "_stat_clean" / f"{Path(path).stem}_{int(os.path.getmtime(path))}_oval3.png"
+    if cache.exists():
+        return read(cache).astype(np.float32)
+    out = bgr.clip(0, 255).astype(np.float32)
+    rng = np.random.default_rng(7)
+    hw, up, down = STAT_SLOT
+    lum = lambda c: c @ np.float32([0.114, 0.587, 0.299])
+    for stat in STAT_ROWS:
+        cx, base = (int(round(v)) for v in DIGIT_AT[f"stat.{stat}"])
+        x0, x1, y0, y1 = cx - hw, cx + hw, base - up, base + down
+        m = 16  # the parchment round the area, to match
+        ring = out[y0 - m:y1 + m, x0 - m:x1 + m].copy()
+        inner = np.zeros(ring.shape[:2], bool)
+        inner[m:-m, m:-m] = True
+        level = np.percentile(lum(ring[~inner]), 50)
+        area = out[y0:y1, x0:x1].copy()
+        for x in range(area.shape[1]):
+            area[:, x] = area[rng.permutation(area.shape[0]), x]
+        area = cv2.GaussianBlur(area, (0, 0), sigmaX=0.6, sigmaY=1.5)
+        L = lum(area)
+        lift = np.clip(level - 6 - L, 0, None)[..., None]  # only the darker pixels, up to the parchment
+        area = area + lift * (area / np.maximum(L[..., None], 1))
+        # then as light as the scans' parchment behind this row's digit (user: too dark, the top one most)
+        target = stat_levels(Path(path).stem.split("_")[0])[stat]
+        now = np.percentile(lum(area[STAT_SLOT[1] - 100:STAT_SLOT[1] + 5, hw - 30:hw + 30]), 75)
+        area = area * max(1.0, STAT_LIGHTER * target / max(now, 1))
+        # an oval round the digit, full in its middle and fading out gradually (user: the rectangle was too big)
+        ry_, rx_ = STAT_OVAL
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        r = np.hypot((xx - cx) / rx_, (yy - (base - STAT_OVAL_UP)) / ry_)
+        t = np.clip((1 - r) / (1 - STAT_OVAL_FULL), 0, 1)  # 1 inside STAT_OVAL_FULL of the radius, 0 at the edge
+        w = (t * t * (3 - 2 * t))[..., None]  # smoothstep
+        out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - w) + area * w
+    cache.parent.mkdir(exist_ok=True)
+    cv2.imwrite(str(cache), out.clip(0, 255).astype(np.uint8))
+    return out
+
+
 def template_in_master(path, layout, _cache={}):
     """The template (BGR, alpha 0..1) moved onto the master once (cached per file and its date)."""
     key = (str(path), os.path.getmtime(path), layout)
     if key not in _cache:
         t = read(path).astype(np.float32)
+        if layout in ("hero", "ally") and Path(path).parent == OUT / "templates":
+            t[..., :3] = stat_holes_clean(path, t[..., :3])
+        if layout in TEMPLATE_GAIN and Path(path).parent == OUT / "templates":
+            (gx0, gy0, gx1, gy1), gain, dark = TEMPLATE_GAIN[layout]
+            lum = t[..., :3] @ np.float32([0.114, 0.587, 0.299])
+            w = np.zeros(lum.shape, np.float32)
+            w[gy0:gy1, gx0:gx1] = lum[gy0:gy1, gx0:gx1] < dark
+            w = cv2.GaussianBlur(w, (0, 0), 4)
+            t[..., :3] = (t[..., :3] * (1 + (gain - 1) * w[..., None])).clip(0, 255)
         F = final_matrix(layout)
         t = cv2.warpAffine(t, F[:2].astype(np.float32), (final_w(t.shape[1]), t.shape[0]), flags=cv2.INTER_LANCZOS4,
                            borderMode=cv2.BORDER_REPLICATE)
@@ -825,7 +951,11 @@ def build(card, scan_path):
         x0, y0, x1, y1 = TITLE_AREA[layout]
         # the widest the scans print, on the finished card (along y for a sideways title)
         lim = int(round(TITLE_MAX_W[layout] * (np.hypot(F[0, 1], F[1, 1]) if vertical else np.hypot(F[0, 0], F[1, 0]))))
-        if title.shape[1] > lim:  # long titles get narrower, not smaller
+        if title.shape[1] > lim and layout in TITLE_SHRINK:  # smaller all round, on the same baseline
+            f = lim / title.shape[1]
+            title = cv2.resize(title, (lim, max(1, round(title.shape[0] * f))), interpolation=cv2.INTER_AREA)
+            base = base * f
+        elif title.shape[1] > lim:  # long titles get narrower, not smaller
             title = cv2.resize(title, (lim, title.shape[0]), interpolation=cv2.INTER_AREA)
         h, w = title.shape
         if vertical:  # upright strip (height = column width) turned to read upward

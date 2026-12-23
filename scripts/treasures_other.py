@@ -351,6 +351,11 @@ def build(card, kind, scan, e):
 
     box = bc.TEXT_BOX["treasure-other"] = bc.mapped_box(F, *(B_TEXT if kind == "burden" else C_TEXT))
     bc.RIGHT_AT.pop("treasure-other", None)
+    bc.TRAIT_SIZE["treasure-other"] = 61.5  # traits at one size (the scans)
+    if kind == "burden":  # the traits right under the BURDEN banner, the text where it is
+        bc.TRAIT_TOP["treasure-other"] = 1279
+    else:
+        bc.TRAIT_TOP.pop("treasure-other", None)
     if kind == "burden":  # the right-hand chain hangs into the box's top right: lines up there stop before it
         cx, cy = bc.mapped(F, *B_CHAIN_R)
         bc.RIGHT_AT["treasure-other"] = lambda y, cx=cx, cy=cy, r=box[1]: cx if y < cy else r
