@@ -25,6 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import build_cards as bc
+import victory_plate
 from cards import CARDS, ENCOUNTER_LAYOUTS, ENCOUNTER_MANIFEST, cards, file_stem, layout_of, prepared, sphere_of
 
 ENC = bc.OUT / "encounter"
@@ -41,25 +42,41 @@ LAYOUT = {
     # treachery: the title sideways in the left column, reading upward (strip upright: rows = across)
     "treachery": {"title_area": [150, 330, 290, 1090], "title": {"cap_px": 51.0, "baseline": 107.0, "centre": 382.0},
                   "title_max_w": 660, "text_box": (205, 1330, 1290, 1880), "disc": (1310, 1096),
-                  "set_number": (1313, 1209), "centred": True},
+                  "set_number": (1313, 1209)},  # text from the top, as the scans (user: not mid-box)
     "location": {"title_area": [330, 150, 1230, 250], "title": {"cap_px": 48.0, "baseline": 69.0, "centre": 448.0},
                  "title_max_w": 800, "text_box": (205, 1330, 1290, 1880), "disc": (1311, 1097),
-                 "set_number": (1313, 1209), "centred": True},
+                 "set_number": (1313, 1209)},  # text from the top, as the scans (user: not mid-box)
     # objectives: title bar at the top; the scenario's name in the bar under it stays the scan's
+    # (text top 1287: at 1310 the first line sat ~23 px below the scans', user 2026-12-23)
     "objective": {"title_area": [200, 165, 1360, 270], "title": {"cap_px": 54.0, "baseline": 79.0, "centre": 581.0},
-                  "title_max_w": 1000, "text_box": (225, 1335, 1310, 1880), "disc": (1286, 1107),
-                  "set_number": (1290, 1242)},
+                  "title_max_w": 1000, "text_box": (225, 1335, 1287, 1880), "disc": (1286, 1107),
+                  "set_number": (1290, 1237)},  # (1242: 3 px under the plate's middle, user 2026-12-23)
     "objective-ally": {"title_area": [200, 165, 1360, 270], "title": {"cap_px": 54.0, "baseline": 79.0, "centre": 581.0},
-                       "title_max_w": 1000, "text_box": (225, 1335, 1310, 1880), "disc": (1289, 1107),
-                       "set_number": (1290, 1242)},
+                       "title_max_w": 1000, "text_box": (225, 1335, 1287, 1880), "disc": (1289, 1107),
+                       "set_number": (1290, 1236)},
 }
-LAYOUT["objective-hero"] = dict(LAYOUT["objective-ally"], set_number=(1283, 1243))  # its own gold frame: the plate sits further left
+LAYOUT["objective-hero"] = dict(LAYOUT["objective-ally"], set_number=(1283, 1241))  # its own gold frame: the plate sits further left
 LAYOUT["objective-location"] = dict(LAYOUT["objective"], set_number=(1290, 1237))
 LAYOUT["objective-ally-boon"] = {k: v for k, v in LAYOUT["objective-ally"].items() if k not in ("disc", "set_number")}
-# objective-ally: willpower, attack, defense and hit points are the scan's own (x0, y0, x1, y1; hit
-# points an oval cx, cy, rx, ry): too few cards to average their digits
-SCAN_PATCHES = {"objective-ally": [(214, 410, 324, 545), (214, 560, 324, 700), (214, 705, 324, 850)]}
-SCAN_PATCHES["objective-ally-boon"] = SCAN_PATCHES["objective-hero"] = SCAN_PATCHES["objective-ally"]
+# the saga's objectives in the burden frame (saga_objectives.py): their title bars ~50 px higher than
+# the objectives', the BURDEN banner, chains and set disc the burdens', no set number
+LAYOUT["objective-burden"] = {"title_area": [200, 110, 1400, 235], "title": {"cap_px": 59.0, "baseline": 88.0, "centre": 600.0},
+                              "title_max_w": 1060, "text_box": (232, 1360, 1343, 1840), "disc": (1315, 1082)}
+# The One Ring: its title bar the scan's own; a gold-edged box of its own, no set disc
+LAYOUT["objective-ring"] = dict({k: v for k, v in LAYOUT["objective-burden"].items() if k != "disc"},
+                                text_box=(240, 1335, 1365, 1880))
+SAGA = ("objective-burden", "objective-ring")
+SAGA_TRAIT_TOP = {"objective-burden": 1266, "objective-ring": 1285}  # their trait line (line top), under the chains
+SAGA_SCENARIO_SHIFT = (17, -56)  # their scenario bar against the objectives': x, y
+SAGA_SCENARIO = {"TBR-078": "The Black Riders", "RD-087": "The Road Darkens", "RD-088": "The Road Darkens",
+                 "TLoS-052": "The Land of Shadow", "TFotW-016": "The Passing of the Grey Company"}  # as printed
+# objective-allies, their boons and objective-heroes: willpower, attack, defense and hit points in the
+# enemies' averaged digits (estat, ehp: the same printed numbers, user 2026-12-23), placed where the
+# scans have them (centre x, baseline; measured on their scans); the template's old digits there
+# scrambled and lightened away (build_cards.stat_holes_clean)
+OBJ_STATS = [("willpower", 292, 489), ("attack", 291, 668), ("defense", 292, 826)]
+OBJ_HP = {"objective-ally": (337, 1167), "objective-ally-boon": (337, 1166), "objective-hero": (337, 1171)}
+SCAN_PATCHES = {}
 SCAN_OVALS = {}
 # printed symbols only some cards carry, taken from the card's own scan (its dark ink only):
 # the ship's wheel at the bottom left of two ship-enemies (user)
@@ -69,6 +86,11 @@ SCAN_INK_TEXT_BOTTOM = 1836  # their text ends above the wheel (on the scans too
 # the whole disc cut "10" at its edge and brought the scan's disc onto the cleaned template
 SCAN_DIGITS = {"objective-ally": (338, 1104, 104, 84)}
 SCAN_DIGITS["objective-ally-boon"] = SCAN_DIGITS["objective-hero"] = SCAN_DIGITS["objective-ally"]
+for _l in OBJ_HP:  # (now the averaged digits: scan_digits stays for the side quests' and quests' shields)
+    SCAN_DIGITS.pop(_l, None)
+# where the cut digits are put (their box's centre against the oval's): the scans' median, so they do
+# not move about with each scan's alignment (user 2026-12-23)
+SCAN_DIGIT_CENTRE = {"objective-ally": (-1.5, 7.0), "objective-ally-boon": (-1.5, 7.5), "objective-hero": (-1.75, 11.25)}
 # the scan digits' dark outline (px, darkness), drop shadow (dx, dy) and its darkness: the cut leaves them behind
 SCAN_DIGIT_OUTLINE = {"objective-ally-boon": (7, 0.95, (5, 6), 0.6), "objective-ally": (7, 0.95, (5, 6), 0.6), "objective-hero": (7, 0.95, (5, 6), 0.6)}  # objective-ally: ship-objectives too
 # objective-location: quest points and the Victory box are the scan's own (8 cards)
@@ -77,7 +99,7 @@ SCAN_PATCHES["objective-location"] = [(1154, 1916, 1418, 1982)]
 VICTORY_BOX = {"objective-location"}  # victory points in their own box (the scan's): not in the text
 bc.VERTICAL_TITLE.add("treachery")
 bc.WIDTH_SCALE = 1 / 1.022  # encounter scans: 2.2% too wide (see build_cards.py)
-bc.SCAN_TITLE = set()  # (objective-hero: its title bar is template again, the title typeset)
+bc.SCAN_TITLE = {"objective-ring"}  # (objective-hero: its title bar is template again, the title typeset)
 # the layouts a full run builds (ENC_LAYOUTS=enemy,treachery,... to choose): the others are being measured
 BUILD = set((os.environ.get("ENC_LAYOUTS") or "enemy").split(","))
 DISC_R = 72                   # the dark disc the set icon sits on (the ring's inside: ~74)
@@ -91,7 +113,7 @@ NUMBER_WHITE = (236, 236, 236)
 BURDEN_TEXT_BOX = (220, 1300, 1349, 1885)
 BURDEN_TRAIT_TOP = 1279  # the burdens' trait line (line top): right under the banner (bc.TRAIT_TOP)
 # traits at one size on every encounter type, whatever the rules text shrinks to (scans: ~61.5 px, 2026-12-23)
-bc.TRAIT_SIZE.update({k: 61.5 for k in ("enemy", "treachery", "location", "objective", "objective-ally",
+bc.TRAIT_SIZE.update({k: 61.5 for k in ("enemy", "treachery", "location", "objective", "objective-ally", *SAGA,
                                         "objective-hero", "objective-ally-boon", "objective-location")})
 bc.TRAIT_AFTER.update({"enemy": 0.12})
 
@@ -102,7 +124,13 @@ FIXES = {  # Hall of Beorn's text against the scans: code -> [(field, wrong, rig
     "Core-096": [("text", "gets 1 [attack]", "gets +1 [attack]")],
     "Core-097": [("shadow", "gets 1 [attack]. (If", "gets +1 [attack]. (If")],
     "Core-085": [("shadow", "gets 1 [attack]. (2 [attack]", "gets +1 [attack]. (+2 [attack]")],
+    # Hall of Beorn turns the word Spirit into the sphere icon
+    "TTT-050": [("text", "[spirit] of the Wild", "Spirit of the Wild")],
+    "TTT-051": [("text", "a [spirit] enemy", "a Spirit enemy")],
+    "ASoCH-126": [("text", "Forrced: at", "<b>Forced:</b> At")],
+    "ASitE-073": [("text", "non-Gollum", "non-<b><i>Gollum</i></b>")],  # the trait (the card's name is kept plain)
 }
+EXTRA = {"TGH-027": {"victory": 5}}  # what Hall of Beorn lacks, read from the scans (uncharted: no victory field)
 
 # trait words: every trait of every card; Hall of Beorn marks a trait word that is not meant as the
 # trait with ~ (~Forest ~Spider), so every other occurrence is set bold italic as the cards print it
@@ -128,6 +156,30 @@ def rdb_pack(card):
 GAME_END = re.compile(r"(?:(?<=^)|(?<=\n)|(?<=[.!?] ))((?:If|When) [^.<\n]*?(?:(?:lose|win)s? the game|from the game)\.?)(?=\s|$|<)")
 
 
+QUOTED = re.compile(r"(^|[\s:(])'([^'\n]{8,}?)'(?=[\s.,;)]|$)")
+TRIGGER = re.compile(r"(^|\n)(Lost|Scour|Burgle|Wizardry|When Sacked|Forward|Riddle):(?!</b>)")
+
+
+VDIR = ENC / "victory"  # victory_plate.py: the plate, its digits, where it goes per layout
+VPLATE = json.loads((VDIR / "victory.json").read_text()) if (VDIR / "victory.json").exists() else {}
+
+
+def plate_ok(card, layout):
+    """Victory points on the plate (user 2026-12-23: on every card that has them), where there is a
+    plate for the layout and every digit of the number (no 7 on any scanned plate: text line then)."""
+    v = str(card.get("victory") or "")
+    return (layout in VPLATE and v.isdigit() and len(v) <= 2
+            and all((VDIR / f"digit_{d}.png").exists() for d in v))
+
+
+def side_a(s):
+    """Two-sided cards (the uncharted locations): Hall of Beorn has both sides in one text, the scan
+    is side A (side B, the uncharted back, has no scan of its own)."""
+    if not s or "<b>Side B</b>" not in s:
+        return s
+    return re.sub(r"^\s*<b>Side A</b>\s*", "", s.split("<b>Side B</b>")[0]).strip()
+
+
 def hob_text(s, name=None, traits=True):
     """Hall of Beorn's markup to RingsDB's: traits bold italic (not inside <b>...</b>, not in the
     card's own name, not in flavour), ~ dropped."""
@@ -142,6 +194,9 @@ def hob_text(s, name=None, traits=True):
         s = "".join(p if p.startswith("<b>") or (name and p == name) else TRAIT_RX.sub(r"<b><i>\1</i></b>", p)
                     for p in parts)
     s = s.replace("~", "").replace("PerPlayer", " per player")
+    if traits:  # rules text only, not flavour
+        s = TRIGGER.sub(r"\1<b>\2:</b>", s)  # trigger words Hall of Beorn leaves plain ("Lost:"): bold, as printed
+        s = QUOTED.sub("\\1\u201c\\2\u201d", s)  # 'quoted text' (a granted ability): double quotes, as printed
     # "[attack]ing enemy": the cards print the word
     s = re.sub(r"(^|</b>\s*|[.!?]\s+)\[attack\]ing", r"\1Attacking", s)
     s = s.replace("[attack]ing", "attacking")
@@ -190,7 +245,7 @@ def glyph(kind, d, _cache={}):
             m = bc.read(p).astype(np.float32)
             sh = EDIG / f"{kind}_{d}_shade.png"
             shade = cv2.imread(str(sh), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255 if sh.exists() else None
-            a = m[..., 3] / 255
+            a = bc.clean_digit(m[..., 3] / 255, kind in bc.CRISP_DIGITS)  # without the averaging's smudge
             if shade is not None:  # the digit's own shadow only (see build_cards.SHADE_REACH)
                 r = bc.SHADE_REACH
                 near = cv2.dilate((a > 0.25).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2))
@@ -225,7 +280,7 @@ def put_number(img, scan, kind, value, centre, baseline, gap, slot_kind):
         x += w + (gap or 0)
 
 
-def scan_digits(img, scan, cx, cy, rx, ry, outline=None):
+def scan_digits(img, scan, cx, cy, rx, ry, outline=None, centre=None):
     """The scan's warm (red) digits within the oval, onto the card: brighter than the dark disc
     around them (an opening of the light) and red well above blue; their darker lower half kept."""
     x0, y0, x1, y1 = cx - rx, cy - ry, cx + rx, cy + ry
@@ -233,6 +288,7 @@ def scan_digits(img, scan, cx, cy, rx, ry, outline=None):
     lum = cv2.cvtColor(s_.astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
     ground = cv2.morphologyEx(lum, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45)))
     a = np.clip((lum - ground - 10) / 30, 0, 1) * np.clip((s_[..., 2] - s_[..., 0] - 30) / 30, 0, 1)
+    a *= np.clip((s_[..., 2] - s_[..., 1] - 50) / 30, 0, 1)  # red, not the disc's gold ornament (warm too)
     oval = np.zeros(lum.shape, np.uint8)
     cv2.ellipse(oval, (rx, ry), (rx, ry), 0, 0, 360, 1, -1)
     a *= oval
@@ -240,6 +296,13 @@ def scan_digits(img, scan, cx, cy, rx, ry, outline=None):
     keep = np.isin(lab, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 150])
     keep = cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     a = cv2.GaussianBlur(np.where(keep, np.maximum(a, (a > 0.3) * 1.0), 0).astype(np.float32), (0, 0), 0.8)[..., None]
+    if centre is not None and keep.any():  # the digits moved to one place: the scans sit a few px apart
+        ys, xs = np.nonzero(keep)
+        dx = rx + centre[0] - (xs.min() + xs.max()) / 2
+        dy = ry + centre[1] - (ys.min() + ys.max()) / 2
+        M = np.float32([[1, 0, dx], [0, 1, dy]])
+        a = cv2.warpAffine(a[..., 0], M, a.shape[1::-1], flags=cv2.INTER_LINEAR)[..., None]
+        s_ = cv2.warpAffine(s_, M, s_.shape[1::-1], flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if outline:  # the dark outline round the digits (and their counters) and a short drop shadow, as on the scans
         r, depth, (dx, dy), shade_depth = outline
         d = (a[..., 0] > 0.4).astype(np.uint8)
@@ -257,6 +320,8 @@ def scan_digits(img, scan, cx, cy, rx, ry, outline=None):
 def numbers(img, card, layout, scan):
     if layout not in LAYOUT:
         return bc_numbers(img, card, layout, scan)
+    if plate_ok(card, layout):  # the VICTORY plate beside the type banner (victory_plate.py)
+        victory_plate.draw(img, layout, card["victory"], VDIR)
     if layout == "location":
         g = EGEO["lthr"]
         put_number(img, scan, "lthr", card.get("threat_strength"), g["centre"], g["baseline"], None, "stat")
@@ -271,15 +336,21 @@ def numbers(img, card, layout, scan):
         a[y0 + 4:y1 - 4, x0 + 4:x1 - 4] = 1
         a = cv2.GaussianBlur(a, (0, 0), 3)[..., None]
         img[:] = img * (1 - a) + scan.astype(np.float32) * a
+    if layout in OBJ_HP:
+        for field, cx, base in OBJ_STATS:
+            put_number(img, scan, "estat", card.get(field), cx, base, None, "stat")
+        cx, base = OBJ_HP[layout]
+        put_number(img, scan, "ehp", card.get("health"), cx, base, EGEO["ehp"]["gap"], "hp")
     if layout in SCAN_DIGITS:
-        scan_digits(img, scan, *SCAN_DIGITS[layout], outline=SCAN_DIGIT_OUTLINE.get(layout))
+        scan_digits(img, scan, *SCAN_DIGITS[layout], outline=SCAN_DIGIT_OUTLINE.get(layout),
+                    centre=SCAN_DIGIT_CENTRE.get(layout))
     for cx, cy, rx, ry in SCAN_OVALS.get(layout, []):
         a = np.zeros(img.shape[:2], np.float32)
         cv2.ellipse(a, (cx, cy), (rx, ry), 0, 0, 360, 1, -1)
         a = cv2.GaussianBlur(a, (0, 0), 3)[..., None]
         img[:] = img * (1 - a) + scan.astype(np.float32) * a
-    if layout.startswith("objective"):
-        scenario_name(img, card)
+    if layout.startswith("objective") and layout != "objective-ring":
+        scenario_name(img, card, layout)
     if layout != "enemy":
         return set_icon_and_number(img, card, layout, scan)
     g = EGEO["eng"]
@@ -295,18 +366,22 @@ def numbers(img, card, layout, scan):
 SCENARIO = {}
 
 
-def scenario_name(img, card):
+def scenario_name(img, card, layout=None):
     """The scenario's name in the bar under an objective's title (data/scenario_names.json, read from
     the scans by scenario_names.py)."""
     import scenario_names as sn
     if not SCENARIO:
         p = bc.DATA / "scenario_names.json"
         SCENARIO.update(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"_": None})
-    name = SCENARIO.get(card["code"])
+    name = SAGA_SCENARIO.get(card["code"]) or SCENARIO.get(card["code"])
     if name is None:
         name = card.get("encounter_set") or ""
         print(f"  scenario name {name!r}: no reading from the scan, the encounter set")
-    a = sn.place(name, img.shape[:2])[..., None]
+    a = sn.place(name, img.shape[:2])
+    if layout in SAGA:
+        dx, dy = SAGA_SCENARIO_SHIFT
+        a = cv2.warpAffine(a, np.float32([[1, 0, dx], [0, 1, dy]]), (a.shape[1], a.shape[0]))
+    a = a[..., None]
     img[:] = img * (1 - a) + np.array(bc.INK[::-1], np.float32) * a
 
 
@@ -387,7 +462,7 @@ def layout_text(card, layout, size):
             t = bc.typographic(para)
             lines, y = bc.wrap(bc.token_space_fix(t, bc.tokens(t, "i")), size, lambda _y: x0, x1, y, lead)
             blocks.append((lines, size))
-    if card.get("victory") and layout not in VICTORY_BOX:
+    if card.get("victory") and layout not in VICTORY_BOX and not plate_ok(card, layout):
         y += size * 0.2
         v = f"Victory {card['victory']}."
         lines, _ = bc.wrap(bc.token_space_fix(v, bc.tokens(v, "b")), size, lambda _y: x0, x1, y, size * bc.LEAD)
@@ -429,6 +504,23 @@ def set_icon(pack, _cache={}):
     return bc_set_icon(pack)
 
 
+def obj_stat_clean(layout, _cache={}):
+    """(slots, levels) for build_cards.stat_holes_clean: the stat rows, and how light the scans'
+    parchment is behind each (as build_cards.stat_levels)."""
+    if layout not in _cache:
+        lum = lambda c: c.astype(np.float32) @ np.float32([0.114, 0.587, 0.299])
+        files = sorted((ENC / "aligned" / layout).glob("*.png"))
+        levels = {}
+        for stat, cx, base in OBJ_STATS:
+            vals = [np.percentile(lum(bc.read(p)[base - 100:base + 5, cx - 30:cx + 30, :3]), 75) for p in files]
+            levels[stat] = float(np.median(vals))
+        _cache[layout] = (OBJ_STATS, levels)
+    return _cache[layout]
+
+
+for _l in OBJ_HP:
+    bc.STAT_CLEAN[_l] = lambda _l=_l: obj_stat_clean(_l)
+
 # build_cards.py's functions, with the encounter parts put in front
 bc_set_icon = bc.set_icon
 bc.set_icon = set_icon
@@ -444,7 +536,7 @@ for _l, _v in LAYOUT.items():
 
 def main():
     built = 0
-    for path, e, c, layout, sphere in cards(ENCOUNTER_LAYOUTS):
+    for path, e, c, layout, sphere in cards(tuple(ENCOUNTER_LAYOUTS) + SAGA):
         if layout not in BUILD or e["errata"]:
             continue
         if ONLY and not e["code"].startswith(ONLY):
@@ -452,14 +544,17 @@ def main():
         aligned = ENC / "aligned" / layout / (file_stem(e) + ".png")
         if not aligned.exists():
             continue
-        card = prepared(e["code"], FIXES.get(e["code"], []))
+        card = prepared(e["code"], FIXES.get(e["code"], []), EXTRA.get(e["code"]))
+        card["text"] = side_a(card.get("text"))
         for f in ("text", "shadow"):
             card[f] = hob_text(card.get(f), card["name"])
         card["flavor"] = hob_text(card.get("flavor"), traits=False)
         card["pack_code"] = rdb_pack(card)
-        if sphere == "burden":  # below the chains that hang over the box (x0, x1, top, bottom)
-            saved, bc.TEXT_BOX[layout] = bc.TEXT_BOX[layout], BURDEN_TEXT_BOX
-            bc.TRAIT_TOP[layout] = BURDEN_TRAIT_TOP
+        if sphere == "burden" or layout in SAGA:  # below the chains that hang over the box (x0, x1, top, bottom)
+            saved = bc.TEXT_BOX[layout]
+            if sphere == "burden":
+                bc.TEXT_BOX[layout] = BURDEN_TEXT_BOX
+            bc.TRAIT_TOP[layout] = SAGA_TRAIT_TOP.get(layout) if layout in SAGA else BURDEN_TRAIT_TOP
             try:
                 img, size = bc.build(card, aligned)
             finally:
@@ -470,11 +565,11 @@ def main():
         rel = Path(e["path"]).relative_to(bc.ROOT).with_suffix("")
         # one file per copy in the encounter set, numbered on: 4/14, 5/14, 6/14 ("<name> (1)" .. "(3)")
         copies = [(rel, None)]
-        if card["code"] in SET_NUMBER and "disc" in LAYOUT[layout] and sphere != "burden":
+        if card["code"] in SET_NUMBER and "disc" in LAYOUT[layout] and sphere != "burden" and layout not in SAGA:
             n, total = SET_NUMBER[card["code"]]
             q = card.get("quantity") or 1
             copies = [(rel if q == 1 else rel.with_name(f"{rel.name} ({k + 1})"), (n + k, total)) for k in range(q)]
-        golden = EASY.get(card["code"], 0) if "disc" in LAYOUT[layout] and sphere != "burden" else 0
+        golden = EASY.get(card["code"], 0) if "disc" in LAYOUT[layout] and sphere != "burden" and layout not in SAGA else 0
         for k_, (r_, num) in enumerate(copies):
             out_img = set_number(img, layout, *num) if num else img
             if k_ >= len(copies) - golden:  # the last copies are the golden ones

@@ -425,17 +425,74 @@ def shift_img(img, dx, dy):
     return cv2.warpAffine(img, np.float32([[1, 0, dx], [0, 1, dy]]), (img.shape[1], img.shape[0]))
 
 
+# one digit set for every card type (user): the red hit points and the black stats are the same print on
+# heroes, allies, enemies and objectives, so the player slots use the encounter averages (more scans, 0-9)
+SHARED_DIGITS = {"hp": "ehp", "stat": "estat"}
+SHARED_GAP = 9  # px between the digits of a two-digit value (the encounter hit points' gap)
+
+
+def digit_paths(kind, value):
+    """The averaged digit image(s) for this value: [(png, shade png)], one per printed digit."""
+    if kind in SHARED_DIGITS:
+        if value is None or not str(value).isdigit():
+            return None
+        d = OUT / "encounter" / "digits"
+        return [(d / f"{SHARED_DIGITS[kind]}_{c}.png", d / f"{SHARED_DIGITS[kind]}_{c}_shade.png") for c in str(value)]
+    return [(DIGITS / f"{kind}_{value}.png", DIGITS / f"{kind}_{value}_shade.png")]
+
+
+# crisp black prints (location threat): a stricter cleanup, the averaging left grey blots and specks (user)
+CRISP_DIGITS = {"lthr"}
+
+
+def clean_digit(a, crisp=False):
+    """An averaged digit's alpha without the averaging's smudge: grey fuzz stuck to the outside and
+    half ink inside the loops. Keeps the solid ink, its ~2 px anti-aliased edge, and nothing else.
+    crisp: only clearly dark ink counts, specks under a stroke's width go, and the edge is short."""
+    if crisp:
+        a = np.clip((a - 0.4) / 0.3, 0, 1)
+    k = 5 if crisp else 3
+    core = cv2.morphologyEx((a >= 0.5).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(core, connectivity=8)
+    if n > 1:
+        big = st[1:, cv2.CC_STAT_AREA].max()
+        core = np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] >= 0.03 * big]).astype(np.uint8)
+    near = cv2.GaussianBlur(cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(np.float32), (0, 0), 0.8)
+    return clear_holes(a * np.clip(near * 1.5, 0, 1))
+
+
+def read_digit(kind, value):
+    """(colour, alpha 0-255, shade or None) of the value, two-digit values set side by side on one baseline."""
+    parts = []
+    for p, sh in digit_paths(kind, value):
+        m = read(p).astype(np.float32)
+        shade = cv2.imread(str(sh), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255 if sh.exists() else np.zeros(m.shape[:2], np.float32)
+        parts.append((m, shade))
+    if len(parts) == 1:
+        m, shade = parts[0]
+        return m, (shade if digit_paths(kind, value)[0][1].exists() else None)
+    h = max(m.shape[0] for m, _ in parts)
+    boxes = [np.nonzero(m[..., 3].max(0) > 128)[0] for m, _ in parts]
+    w = sum(b.max() - b.min() + 1 for b in boxes) + SHARED_GAP * (len(parts) - 1) + 80
+    out, sh_out, x = np.zeros((h, w, 4), np.float32), np.zeros((h, w), np.float32), 40
+    for (m, shade), b in zip(parts, boxes):
+        x0 = x - b.min()
+        lo, hi = max(x0, 0), min(x0 + m.shape[1], w)
+        out[:m.shape[0], lo:hi] = np.maximum(out[:m.shape[0], lo:hi], m[:, lo - x0:hi - x0])
+        sh_out[:m.shape[0], lo:hi] = np.maximum(sh_out[:m.shape[0], lo:hi], shade[:, lo - x0:hi - x0])
+        x += b.max() - b.min() + 1 + SHARED_GAP
+    return out, sh_out
+
+
 def master(kind, value, _cache={}):
     """The averaged digit for this slot kind and value: colour (BGR float) and alpha."""
     key = (kind, value)
     if key not in _cache:
-        m = read(DIGITS / f"{kind}_{value}.png").astype(np.float32)
-        sh = DIGITS / f"{kind}_{value}_shade.png"
-        shade = cv2.imread(str(sh), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255 if sh.exists() else None
+        m, shade = read_digit(kind, value)
         if shade is not None:  # the digit's own shadow only: the averaging also catches the pattern behind it
             near = cv2.dilate((m[..., 3] > 64).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SHADE_REACH + 1,) * 2))
             shade = shade * cv2.GaussianBlur(near.astype(np.float32), (0, 0), SHADE_REACH / 3)
-        _cache[key] = (m[..., :3], clear_holes(m[..., 3] / 255), shade)
+        _cache[key] = (m[..., :3], clean_digit(m[..., 3] / 255), shade)
     return _cache[key]
 
 
@@ -474,8 +531,9 @@ def slot_box(kind, at, _cache={}):
     if kind not in _cache:
         x0 = y0 = 10 ** 6
         x1 = y1 = -10 ** 6
-        for f in DIGITS.glob(f"{kind}_*.png"):
-            if f.stem.endswith("_shade"):
+        src = (OUT / "encounter" / "digits", SHARED_DIGITS[kind]) if kind in SHARED_DIGITS else (DIGITS, kind)
+        for f in src[0].glob(f"{src[1]}_*.png"):
+            if f.stem.endswith("_shade") or not f.stem.split("_")[-1].isdigit() and kind in SHARED_DIGITS:
                 continue
             ys, xs = np.nonzero(read(f)[..., 3] > 128)
             cx = (xs.min() + xs.max()) / 2
@@ -498,7 +556,8 @@ def from_scan(img, scan, kind, at):
 
 
 def has_master(kind, value):
-    return value is not None and (DIGITS / f"{kind}_{value}.png").exists()
+    ps = None if value is None else digit_paths(kind, value)
+    return bool(ps) and all(p.exists() for p, _ in ps)
 
 
 def numbers(img, card, layout, scan):
@@ -661,6 +720,9 @@ STAT_OVAL_FULL = 0.35      # fully cleaned out to this part of the radius, then 
 STAT_LIGHTER = 1.03        # the oval a little lighter than the scans' parchment level (the fade takes some back)
 
 
+STAT_CLEAN = {}  # layout -> () -> (slots, levels): stat areas cleaned on other layouts' templates
+
+
 def stat_levels(layout):
     """Per stat row, how light the scans' parchment is behind the digit (luminance, 75th percentile of a
     60 x 105 box over the aligned scans of the layout; median). Cached in out/templates/_stat_clean."""
@@ -679,12 +741,14 @@ def stat_levels(layout):
     return levels
 
 
-def stat_holes_clean(path, bgr):
+def stat_holes_clean(path, bgr, slots=None, levels=None):
     """The template's stat number areas scrambled and lightened (user, 2026-12-23): the cleaned
     slots keep blotches of the scans' digits, seen through the 0 and round every digit. Each pixel
     column of an area is shuffled up and down (the parchment's vertical grain stays, no shape does),
     then pixels darker than the parchment round the area are lifted to it; soft edged.
     Cached in out/templates/_stat_clean (the template itself is left as it is)."""
+    # slots: [(stat, centre x, baseline)] and levels {stat: luminance} for other layouts (encounter
+    # objective-allies, build_encounter.py); the player hero and ally rows by default
     cache = OUT / "templates" / "_stat_clean" / f"{Path(path).stem}_{int(os.path.getmtime(path))}_oval3.png"
     if cache.exists():
         return read(cache).astype(np.float32)
@@ -692,8 +756,11 @@ def stat_holes_clean(path, bgr):
     rng = np.random.default_rng(7)
     hw, up, down = STAT_SLOT
     lum = lambda c: c @ np.float32([0.114, 0.587, 0.299])
-    for stat in STAT_ROWS:
-        cx, base = (int(round(v)) for v in DIGIT_AT[f"stat.{stat}"])
+    if slots is None:
+        slots = [(stat, *(int(round(v)) for v in DIGIT_AT[f"stat.{stat}"])) for stat in STAT_ROWS]
+    if levels is None:
+        levels = stat_levels(Path(path).stem.split("_")[0])
+    for stat, cx, base in slots:
         x0, x1, y0, y1 = cx - hw, cx + hw, base - up, base + down
         m = 16  # the parchment round the area, to match
         ring = out[y0 - m:y1 + m, x0 - m:x1 + m].copy()
@@ -708,7 +775,7 @@ def stat_holes_clean(path, bgr):
         lift = np.clip(level - 6 - L, 0, None)[..., None]  # only the darker pixels, up to the parchment
         area = area + lift * (area / np.maximum(L[..., None], 1))
         # then as light as the scans' parchment behind this row's digit (user: too dark, the top one most)
-        target = stat_levels(Path(path).stem.split("_")[0])[stat]
+        target = levels[stat]
         now = np.percentile(lum(area[STAT_SLOT[1] - 100:STAT_SLOT[1] + 5, hw - 30:hw + 30]), 75)
         area = area * max(1.0, STAT_LIGHTER * target / max(now, 1))
         # an oval round the digit, full in its middle and fading out gradually (user: the rectangle was too big)
@@ -730,6 +797,8 @@ def template_in_master(path, layout, _cache={}):
         t = read(path).astype(np.float32)
         if layout in ("hero", "ally") and Path(path).parent == OUT / "templates":
             t[..., :3] = stat_holes_clean(path, t[..., :3])
+        elif layout in STAT_CLEAN:  # other layouts' stat digits (build_encounter: objective-allies)
+            t[..., :3] = stat_holes_clean(path, t[..., :3], *STAT_CLEAN[layout]())
         if layout in TEMPLATE_GAIN and Path(path).parent == OUT / "templates":
             (gx0, gy0, gx1, gy1), gain, dark = TEMPLATE_GAIN[layout]
             lum = t[..., :3] @ np.float32([0.114, 0.587, 0.299])
@@ -1098,6 +1167,7 @@ def rebleed(img):
 FIXES = {  # typos in the RingsDB text: code -> [(field, wrong, right)]
     "01029": [("flavor", "sprining", "springing")],
     "01033": [("flavor", "on th estones", "on the stones")],
+    "21072": [("text", " <b>Setup:</b>", "\n<b>Setup:</b>"), ("text", " <b>Response:</b>", "\n<b>Response:</b>")],  # the scan's paragraphs
     "01048": [("flavor", "hasy", "hasty")],
     "01054": [("flavor", "heped", "helped")],
     "01056": [("flavor", "shuch", "such")],
@@ -1158,7 +1228,8 @@ def split_source(flavor):
 
 
 # each card goes where its scan sits in the original collection, under the scan's own file name
-MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+import cards as _cards
+MANIFEST = _cards.MANIFEST  # (with data/extra_cards.json under EXTRA_CARDS=1)
 ROOT = Path(os.path.commonpath([m["path"] for m in MANIFEST]))  # the collection's top folder
 ORIGINAL = {}
 for m in MANIFEST:  # a card scanned more than once (Erebor Battle Master errata 1, 2): the plain name
@@ -1225,6 +1296,14 @@ def write_deviation(path):
     print(f"deviation scores: {path} ({len(rows)} cards)")
 
 
+def side_a(s):
+    """Two-sided cards whose scan is side A (Sméagol: side B is the Gollum enemy, a scan of its own):
+    RingsDB has both sides in one text."""
+    if not s or "<b>Side B</b>" not in s:
+        return s
+    return re.sub(r"^\s*<b>Side A</b>\s*", "", s.split("<b>Side B</b>")[0]).strip()
+
+
 def main():  # contracts.py imports this module for its functions
     built, skipped = [], []
     SCANS = sorted((OUT / "aligned").glob("*/*.png"))
@@ -1233,6 +1312,7 @@ def main():  # contracts.py imports this module for its functions
         if "(errata)" in f.name and f.name.split(" - ")[0] in PLAIN:
             continue  # the text comes from RingsDB (with the errata) anyway; keep the plain scan's art
         card = prepared(code_of(f), FIXES.get(code_of(f), []))
+        card["text"] = side_a(card.get("text"))
         if ONLY and not card["code"].startswith(ONLY):
             continue
         if not template_path(layout_of(card), sphere_of(card)).exists():

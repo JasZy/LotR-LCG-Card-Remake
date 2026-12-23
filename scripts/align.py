@@ -10,6 +10,7 @@ out/encounter/alignment.csv.
 Run: align.py OUT [encounter]
 """
 import csv
+import os
 import math
 import sys
 from pathlib import Path
@@ -66,7 +67,7 @@ for p, e, c, layout, sphere in all_cards:
     M, inl = cv2.estimateAffinePartial2D(srcp, dstp, method=cv2.RANSAC,
                                          ransacReprojThreshold=4.0, maxIters=20000, confidence=0.999)
     inliers = int(inl.sum()) if inl is not None else 0
-    if M is None or inliers < 80:
+    if M is None or inliers < int(os.environ.get("MIN_INLIERS", 80)):
         print(f"WEAK  {p.name}: {inliers} inliers, not aligned")
         continue
     scale = math.hypot(M[0, 0], M[1, 0])

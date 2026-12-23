@@ -24,7 +24,7 @@ SAME_AS = {"treasure": "attachment", "treasure-hobbit": "attachment"}
 HOBBIT_PACKS = {"OHaUH", "OtD"}
 REFERENCE = {"hero": "01001", "ally": "01014", "event": "01023", "attachment": "01040", "treasure": "01040",
              "treasure-hobbit": "131020"}
-NOT_BOON = {"143021", "144015", "144014"}  # treasures in other frames: burdens (treachery), a boon event
+NOT_BOON = {"143021", "144015", "144014", "01132"}  # treasures in other frames: burdens (treachery), a boon event
 # encounter cards: Hall of Beorn type -> layout (the frame). Ships use the enemy and objective-ally
 # frames; objective-heroes the objective-ally frame. Encounter allies, attachments, events and side
 # quests: not yet
@@ -49,6 +49,14 @@ if (DATA / "encounter_cards.json").exists():
     _enc = {c["code"]: c for c in json.loads((DATA / "encounter_cards.json").read_text(encoding="utf-8"))}
     assert not _enc.keys() & CARDS.keys(), "encounter keys collide with RingsDB codes"
     CARDS.update(_enc)
+# data/extra_cards.json: scans no manifest lists (card data typed from the scan where Hall of Beorn has
+# none), with the layouts the user gave. Only with EXTRA_CARDS=1, so templates and averages leave them out
+EXTRA_CARDS = (json.loads((DATA / "extra_cards.json").read_text(encoding="utf-8"))
+               if os.environ.get("EXTRA_CARDS") and (DATA / "extra_cards.json").exists() else {})
+CARDS.update({c["code"]: c for c in EXTRA_CARDS.get("cards", [])})
+for _code, _fields in EXTRA_CARDS.get("fields", {}).items():
+    if not _code.startswith("_"):
+        CARDS[_code] = dict(CARDS[_code], **_fields)
 # data/overrides.json: your own values, per card code and RingsDB field, put over RingsDB's when a
 # card is built ({"01001": {"text": "...", "cost": "3"}}); keys starting with "_" are notes.
 # The environment's OVERRIDES (files, separated by ";") lays further files on top, field by field,
@@ -61,7 +69,7 @@ for _f in [DATA / "overrides.json"] + [Path(p) for p in os.environ.get("OVERRIDE
                 OVERRIDES.setdefault(_code, {}).update({k: v for k, v in _fields.items() if not k.startswith("_")})
 for _code in OVERRIDES:
     assert _code in CARDS, f"overrides.json: no card {_code}"
-MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8")) + EXTRA_CARDS.get("player", [])
 ENCOUNTER_MANIFEST = (json.loads((DATA / "encounter_manifest.json").read_text(encoding="utf-8"))
                       if (DATA / "encounter_manifest.json").exists() else [])
 # the standalone scenarios are left out: their scans were not cleaned up like the rest, so they are
@@ -69,6 +77,7 @@ ENCOUNTER_MANIFEST = (json.loads((DATA / "encounter_manifest.json").read_text(en
 STANDALONE_FOLDERS = ("21 - Standalone Scenarios", "23 - The Hunt for the Dreadnaught")
 ENCOUNTER_MANIFEST = [e for e in ENCOUNTER_MANIFEST if not any(f"\\{d}\\" in e["path"] or f"/{d}/" in e["path"]
                                                                 for d in STANDALONE_FOLDERS)]
+ENCOUNTER_MANIFEST += EXTRA_CARDS.get("encounter", [])
 
 
 def is_encounter(card):
@@ -78,6 +87,10 @@ def is_encounter(card):
 def layout_of(card):
     if is_encounter(card):
         layout = ENCOUNTER_LAYOUT.get(card["type_code"])
+        if card["type_code"] == "objective" and card.get("subtype_code") == "burden":
+            return "objective-burden"  # the saga's objectives in the burden frame (saga_objectives.py)
+        if card["type_code"] == "objective" and card["name"] == "The One Ring":
+            return "objective-ring"    # the same frame, its gold title bar the scan's own
         return layout + "-boon" if layout == "objective-ally" and card.get("subtype_code") == "boon" else layout
     if card["type_code"] == "treasure":
         if card.get("pack_code") in HOBBIT_PACKS:
@@ -143,6 +156,10 @@ def prepared(code, fixes=(), extra=None):
 
 # flavour text missing from RingsDB, from Hall of Beorn (28 player cards; source line as <cite>)
 HOB_FLAVOR = json.loads((DATA / "hob_player_flavor.json").read_text(encoding="utf-8"))
+# and the encounter cards' (missing from Hall of Beorn's export, read from its card pages by
+# hob_flavor.py; "\n-Source" as the export writes it); their codes ("SaF-152") never clash
+if (DATA / "hob_encounter_flavor.json").exists():
+    HOB_FLAVOR.update(json.loads((DATA / "hob_encounter_flavor.json").read_text(encoding="utf-8")))
 # trait words set bold italic where RingsDB left them plain; not after or before another capitalised
 # word (Hungry Creature, Goblin Sniper) nor "<word> of" (Master of the Hunt)
 PLAYER_TRAIT = re.compile(r"(?<![\w~])(Orc|Dwarf|Eagle|Dragon|Hobbit|Condition|Creature|Silvan|Ship|Item|"

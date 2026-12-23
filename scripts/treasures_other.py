@@ -269,6 +269,8 @@ def burden_template():
     base = clean_title_bar(np.clip(base, 0, 255).astype(np.uint8), B_TITLE_ZONE)
     ct.write(WORK / "burden.png", np.dstack([base, (alpha * 255).astype(np.uint8)]))
     print("template burden from", len(files), "scans")
+    import title_texture  # the title column: one scan's texture and spikes (the median smoothed them)
+    title_texture.apply(WORK.parent, ["burden"])
 
 
 def brace_template():
@@ -381,11 +383,11 @@ def main():
     if ct.REDO or not (WORK / "brace.png").exists():
         brace_template()
     for e in bc.MANIFEST:
-        if e["code"] not in ("143021", "144015", "144014"):
+        if e["code"] not in ("143021", "144015", "144014", "01132"):  # 01132 Mendor's Support (extra_cards)
             continue
         extra = {"traits": TRAITS[e["code"]]} if e["code"] in TRAITS and not CARDS[e["code"]].get("traits") else {}
         card = prepared(e["code"], bc.FIXES.get(e["code"], []), extra)
-        if e["code"] == "144014":
+        if e["code"] in ("144014", "01132"):
             kind, scan = "boon", ct.read(e["path"])[..., :3]
         else:
             kind, scan = "burden", ct.read(ALIGNED / "burden" / (Path(e["path"]).stem + ".png"))[..., :3]
