@@ -786,6 +786,9 @@ def stat_holes_clean(path, bgr, slots=None, levels=None):
         w = (t * t * (3 - 2 * t))[..., None]  # smoothstep
         out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - w) + area * w
     cache.parent.mkdir(exist_ok=True)
+    for old in cache.parent.glob(f"{Path(path).stem}_*.png"):  # older versions of this template's copy
+        if re.fullmatch(rf"{re.escape(Path(path).stem)}_\d+_\w+", old.stem):
+            old.unlink()
     cv2.imwrite(str(cache), out.clip(0, 255).astype(np.uint8))
     return out
 

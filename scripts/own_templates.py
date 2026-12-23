@@ -25,7 +25,8 @@ OWN = {"RevCore-136": ("enemy", "burden-enemy", "RevCore-136 - Ungoliant's Swarm
 
 # the text to paint out, per card (x0, x1, top, bottom): inside the box, under the title bar and the
 # chains, above the type banner's chains (user marks 2026-12-23: frame edges and chains were erased)
-TEXT_ZONE = {"RevCore-136": [(470, 1100, 1368, 1412), (225, 1330, 1412, 1856)],  # the traits between the chains
+TEXT_ZONE = {"RevCore-136": [(470, 1100, 1368, 1412), (300, 1260, 1412, 1450), (196, 1330, 1450, 1876)],
+             # the traits between the chains; the chains' ends hang to y 1445 (left) and 1428 (right, user)
              "RevCore-138": [(250, 1320, 1358, 1838)]}
 
 
