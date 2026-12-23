@@ -478,6 +478,14 @@
   },
   "22081": {
    "pack_code": "UtAM"
+  },
+  "RevCore-136": {
+   "x_sphere": "burden-enemy"
+  },
+  "RevCore-138": {
+   "x_layout": "objective",
+   "x_sphere": "burden-objective",
+   "x_scenario": "Journey Along the Anduin"
   }
  }
 }

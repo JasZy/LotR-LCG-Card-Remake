@@ -85,6 +85,8 @@ def is_encounter(card):
 
 
 def layout_of(card):
+    if card.get("x_layout"):  # extra_cards.json: a card that is its own template (own_templates.py)
+        return card["x_layout"]
     if is_encounter(card):
         layout = ENCOUNTER_LAYOUT.get(card["type_code"])
         if card["type_code"] == "objective" and card.get("subtype_code") == "burden":
@@ -100,6 +102,8 @@ def layout_of(card):
 
 
 def sphere_of(card):
+    if card.get("x_sphere"):  # extra_cards.json: a card that is its own template (own_templates.py)
+        return card["x_sphere"]
     if is_encounter(card):  # the types in VARIANTS: their own banner, their own template (banner_templates.py)
         if card["type_code"] == "treachery" and card.get("subtype_code") == "burden":
             return "burden"  # the sagas' burdens: a red frame of their own (out/treasures/burden.png)

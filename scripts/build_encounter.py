@@ -260,6 +260,10 @@ def glyph(kind, d, _cache={}):
     return _cache[(kind, d)]
 
 
+# cards that are their own template (own_templates.py): the text box of their frame, where it differs
+# from the layout's (Scarred: the Revised Core burden objective's box sits lower and further in)
+OWN_TEXT_BOX = {"burden-objective": (262, 1300, 1340, 1880)}  # (x0, x1, top, bottom)
+
 SPECIAL = {254: "X", 255: "-", 253: "per player"}  # Hall of Beorn's codes: no averaged digit, the scan's print
 
 
@@ -373,7 +377,7 @@ def scenario_name(img, card, layout=None):
     if not SCENARIO:
         p = bc.DATA / "scenario_names.json"
         SCENARIO.update(json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"_": None})
-    name = SAGA_SCENARIO.get(card["code"]) or SCENARIO.get(card["code"])
+    name = card.get("x_scenario") or SAGA_SCENARIO.get(card["code"]) or SCENARIO.get(card["code"])
     if name is None:
         name = card.get("encounter_set") or ""
         print(f"  scenario name {name!r}: no reading from the scan, the encounter set")
@@ -550,7 +554,14 @@ def main():
             card[f] = hob_text(card.get(f), card["name"])
         card["flavor"] = hob_text(card.get("flavor"), traits=False)
         card["pack_code"] = rdb_pack(card)
-        if sphere == "burden" or layout in SAGA:  # below the chains that hang over the box (x0, x1, top, bottom)
+        if sphere in OWN_TEXT_BOX:  # a card that is its own template (own_templates.py): its frame's box
+            saved = bc.TEXT_BOX[layout]
+            bc.TEXT_BOX[layout] = OWN_TEXT_BOX[sphere]
+            try:
+                img, size = bc.build(card, aligned)
+            finally:
+                bc.TEXT_BOX[layout] = saved
+        elif sphere == "burden" or layout in SAGA:  # below the chains that hang over the box (x0, x1, top, bottom)
             saved = bc.TEXT_BOX[layout]
             if sphere == "burden":
                 bc.TEXT_BOX[layout] = BURDEN_TEXT_BOX

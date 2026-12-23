@@ -273,13 +273,38 @@ def burden_template():
     title_texture.apply(WORK.parent, ["burden"])
 
 
-def brace_template():
-    """Brace of Coneys' own scan with its text painted out by LaMa: its text box is see-through
+# the boon events: each card's own scan is its template (the text box is see-through over its own
+# art); Mendor's Support (extra_cards) is first aligned onto Brace's scan, whose positions the code uses
+OWN_BOON = {"144014": "brace.png", "01132": "brace_01132.png"}
+BOON_INK = {"01132": 160}  # lighter text: the half-size scan, scaled up (specks of text were left at 105)
+TITLE_ZONE_OF = {"01132": (192, 330, 268, 1010)}  # clear of the column's right edge (user mark: a dark strip)
+
+
+def boon_scan(code):
+    """(the raw scan, the scan in Brace of Coneys' coordinates, the 3x3 raw -> Brace transform)."""
+    raw = ct.read(next(e["path"] for e in bc.MANIFEST if e["code"] == code))[..., :3]
+    if code == "144014":
+        return raw, raw, np.eye(3)
+    ref = ct.read(next(e["path"] for e in bc.MANIFEST if e["code"] == "144014"))[..., :3]
+    sift = cv2.SIFT_create(nfeatures=8000)
+    g = lambda im: cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY)
+    k1, d1 = sift.detectAndCompute(g(raw), None)
+    k2, d2 = sift.detectAndCompute(g(ref), None)
+    good = [m for m, n in cv2.BFMatcher(cv2.NORM_L2).knnMatch(d1, d2, k=2) if m.distance < 0.75 * n.distance]
+    M, inl = cv2.estimateAffinePartial2D(np.float32([k1[m.queryIdx].pt for m in good]),
+                                         np.float32([k2[m.trainIdx].pt for m in good]), method=cv2.RANSAC,
+                                         ransacReprojThreshold=4)
+    print(f"{code} aligned onto Brace of Coneys: {int(inl.sum())} inliers, scale {np.hypot(*M[:, 0]):.3f}")
+    scan = cv2.warpAffine(raw, M, (ref.shape[1], ref.shape[0]), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    return raw, scan, np.vstack([M, [0, 0, 1]])
+
+
+def brace_template(code="144014"):
+    """The boon event's own scan with its text painted out by LaMa: its text box is see-through
     over the art (light spots and all), so no other card's parchment fits it (user: a boon patch
     gave a near-white box)."""
     import lama
-    scan_path = next(e["path"] for e in bc.MANIFEST if e["code"] == "144014")
-    scan = ct.read(scan_path)[..., :3]
+    scan = boon_scan(code)[1]
     H, W = scan.shape[:2]
     inside = ct.zone((H, W), C_BOX_IN)
     inside[C_VICTORY[1]:C_VICTORY[3], C_VICTORY[0]:C_VICTORY[2]] = False
@@ -287,7 +312,7 @@ def brace_template():
     # edge (frame, burns reaching in; user: the burn marks did not reach in as far as on the scan)
     inner = ct.zone((H, W), (C_BOX_IN[0] + 28, C_BOX_IN[1] + 6, C_BOX_IN[2] - 28, C_BOX_IN[3] - 10))
     lum = cv2.cvtColor(scan.astype(np.uint8), cv2.COLOR_BGR2GRAY)
-    ink = ((lum < 105) & inner).astype(np.uint8)
+    ink = ((lum < BOON_INK.get(code, 105)) & inner).astype(np.uint8)
     n_, lab_, st_, _ = cv2.connectedComponentsWithStats(cv2.dilate(ink, np.ones((3, 3), np.uint8)))
     bx0, by0, bx1, by1 = C_BOX_IN[0] + 30, C_BOX_IN[1] + 8, C_BOX_IN[2] - 30, C_BOX_IN[3] - 12
     ok = np.zeros(n_, bool)
@@ -297,10 +322,10 @@ def brace_template():
     hole = cv2.dilate((ok[lab_] & (ink > 0)).astype(np.uint8), np.ones((7, 7), np.uint8))
     out = lama.fill(np.ascontiguousarray(scan.astype(np.uint8)), hole * 255).astype(np.float32)
     # the title painted out of its bar
-    t = ct.zone((H, W), C_TITLE_ZONE) & ct.ink_mask(scan.astype(np.float32))
+    t = ct.zone((H, W), TITLE_ZONE_OF.get(code, C_TITLE_ZONE)) & ct.ink_mask(scan.astype(np.float32))
     out = ct.fill(out, t)
-    ct.write(WORK / "brace.png", np.dstack([np.clip(out, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)]))
-    print("template Brace of Coneys from its own scan, text painted out")
+    ct.write(WORK / OWN_BOON[code], np.dstack([np.clip(out, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)]))
+    print(f"template {code} from its own scan, text painted out")
 
 
 def set_icon(img, code):
@@ -317,10 +342,10 @@ def set_icon(img, code):
     img[y0:y0 + h, x0:x0 + w] = img[y0:y0 + h, x0:x0 + w] * (1 - ic) + 238 * ic
 
 
-def build(card, kind, scan, e):
+def build(card, kind, scan, e, A=None):
     """Burden or brace in one resampling: template and art (the original scan) through the width
     correction once, the set icon as a layer, the title and text set on the finished card."""
-    tpl = ct.read(WORK / ("burden.png" if kind == "burden" else "brace.png")).astype(np.float32)
+    tpl = ct.read(WORK / ("burden.png" if kind == "burden" else OWN_BOON[e["code"]])).astype(np.float32)
     F, size = bc.narrowing(tpl.shape)
     t = bc.warp_once(tpl, F, size)
     a = (t[..., 3] / 255).clip(0, 1)
@@ -333,8 +358,8 @@ def build(card, kind, scan, e):
     if kind == "burden":
         al = ALIGNED / "burden" / (Path(e["path"]).stem + ".png")
         A = bc.recovered_alignment(orig, scan, ALIGNED / "burden" / "alignment.json", al.stem, os.path.getmtime(al))
-    else:
-        A = np.eye(3)  # the brace is its own scan
+    elif A is None:
+        A = np.eye(3)  # the boon event is its own scan
     img = t[..., :3].clip(0, 255) * a + bc.art_once(orig, scan, A, F, size, e["code"]) * (1 - a)
     if kind == "burden":
         col, na = bc.capture_layer(lambda canvas: set_icon(canvas, card["code"]), scan.shape, F, size)
@@ -380,18 +405,20 @@ def main():
     if ct.REDO or not (WORK / "burden.png").exists():
         burden_template()
         import final_masks; final_masks.apply()  # the hand-finished masks are the alpha, as they are
-    if ct.REDO or not (WORK / "brace.png").exists():
-        brace_template()
+    for code, f in OWN_BOON.items():
+        if (ct.REDO or not (WORK / f).exists()) and any(e["code"] == code for e in bc.MANIFEST):
+            brace_template(code)
     for e in bc.MANIFEST:
         if e["code"] not in ("143021", "144015", "144014", "01132"):  # 01132 Mendor's Support (extra_cards)
             continue
         extra = {"traits": TRAITS[e["code"]]} if e["code"] in TRAITS and not CARDS[e["code"]].get("traits") else {}
         card = prepared(e["code"], bc.FIXES.get(e["code"], []), extra)
-        if e["code"] in ("144014", "01132"):
-            kind, scan = "boon", ct.read(e["path"])[..., :3]
+        A = None
+        if e["code"] in OWN_BOON:
+            kind, (_, scan, A) = "boon", boon_scan(e["code"])
         else:
             kind, scan = "burden", ct.read(ALIGNED / "burden" / (Path(e["path"]).stem + ".png"))[..., :3]
-        img, size = build(card, kind, scan, e)
+        img, size = build(card, kind, scan, e, A)
         rel = Path(e["path"]).relative_to(bc.ROOT).with_suffix("")
         for sub, opts in bc.FORMATS.items():
             out = bc.card_path(rel, sub)
