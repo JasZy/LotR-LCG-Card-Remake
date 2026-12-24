@@ -1099,11 +1099,13 @@ def set_icon(pack, _cache={}):
 
 
 FOOTER_ICON_W = 1.25
+BOTTOM = None  # fill(img, card) -> True: paints the band under the frame (bottoms.py) instead of black
 
 
 def footer(img, card):
     """Black band under the frame: illustrator left, copyright centred, set icon and number right."""
-    img[FOOTER_TOP:] = 0
+    if BOTTOM is None or not BOTTOM(img, card):
+        img[FOOTER_TOP:] = 0
     W = img.shape[1]
     foot = Image.new("L", (W, img.shape[0]), 0)
     d = ImageDraw.Draw(foot)
@@ -1321,6 +1323,8 @@ def main():  # contracts.py imports this module for its functions
         if not template_path(layout_of(card), sphere_of(card)).exists():
             skipped.append(f.stem)  # no template for this sphere yet (fellowship, baggins)
             continue
+        if (card["code"], "(errata)" in f.name) not in ORIGINAL:
+            continue  # an extra card's scan (data/extra_cards.json) on a run without EXTRA_CARDS=1
         img, size = build(card, f)
         deviation(img, f, layout_of(card), sphere_of(card), f.stem)
         rel = ORIGINAL[(card["code"], "(errata)" in f.name)]
